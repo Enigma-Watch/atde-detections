@@ -1,0 +1,22 @@
+id: ATDE-M4-TR
+title: Session and token replay (Module 4 M4-SPL-04 v2) with the Module 8 v3 travel term
+version: 3.0.0
+status: candidate   # v3 replaces the v2 travel term after review of this pull request
+owner: detection-engineering
+course_trace: [M4, M8]
+description: >
+  Every change of source IP inside one Entra ID sessionId or Okta rootSessionId is scored: travel (0 to 40), ASN change 15, risky ASN 20,
+  device fingerprint change 20 (OS family, browser, Okta dtHash), EDR corroboration of the presenting device (0 to 35), cap 100, after the
+  Module 4 suppressions (corp_egress, egress_return, mobile_churn). A session alerts at a highest transition score >= 50.
+  v3 changes only the travel term: subtract both geolocation accuracy radii (m8_accuracy_by_type), take the faster of road (80 km/h) and air
+  (800 km/h plus 2 h), and score 40 x clamp(log10(minimum time / observed time)), rounded.
+mitre_attack: [T1550.004, T1539]
+data_sources: {splunk: ["atde:m8:entra:signin", "atde:m8:okta:system"], delta: [bronze_m4, silver_m4, gold_tr_transitions]}
+splunk: {macros: [m8_m4_normalize, m8_m4_edr_classify, m8_m4_transitions, m8_tr_v3], generated: {macro: m8_tr_v3, from: "lib/atde_dbx/m4.py:spl_eval_v3()"}}
+databricks: {library: lib/atde_dbx/m4.py, notebooks: [notebooks/25_m4_token_replay], job_tasks: [m4_token_replay, publish_risk_index]}
+results:
+  module4_data: "v2 and v3 alert on the same 3 sessions (helen.park 100, olivia.brooks 85, rahul.nair 75); one transition score changes (lucas.meyer 16 to 15)"
+  stress_sessions: "S2 olivia.brooks residential proxy: v2 48 missed, v3 76; S4 chloe.martin in-flight: v2 55 false positive, v3 15; S3 grace.ward own ISP: 10 in both (token protection is the control)"
+  combined: "v2 5 alerts, 2 false positives, 3 of 5 malicious sessions; v3 5 alerts, 1 false positive, 4 of 5"
+tests: {golden: tests/golden/m4/, unit: tests/run_ci.py token_replay_v3_cases}
+placement: {tier: "Databricks (scoring) + Splunk RBA (alerting)", wave: 1}
