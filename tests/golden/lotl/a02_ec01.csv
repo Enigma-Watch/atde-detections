@@ -1,0 +1,5 @@
+hit_id,device,vendor,user,peer_group,src_ip,asn,asn_org,asn_type,login_time,first_change,gap_s,changes,commands,risk_score
+EC01:ns-gw-01:nsroot:20261121T074210Z,ns-gw-01,netscaler,nsroot,break_glass,192.0.2.44,64666,HOSTBRIDGE-VPS,hosting,2026-11-21T07:42:10Z,2026-11-21T07:44:31Z,141,3,"add system user nsbkp ""*"" -externalAuth DISABLED; bind system user nsbkp superuser 0; save ns config",70
+EC01:rtr-edge-01:cisco_support:20261121T110240Z,rtr-edge-01,iosxe,cisco_support,unlisted,192.0.2.150,64667,NIMBUSRELAY-NETWORKS,residential_proxy,2026-11-21T11:02:40Z,2026-11-21T11:03:05Z,25,2,CONFIG_P configured programmatically (web UI),70
+EC01:rtr-edge-01:cisco_support:20261121T112012Z,rtr-edge-01,iosxe,cisco_support,unlisted,192.0.2.150,64667,NIMBUSRELAY-NETWORKS,residential_proxy,2026-11-21T11:20:12Z,2026-11-21T11:21:30Z,78,2,CONFIG_I configured from console; username cisco_tac_admin privilege 15 secret *****,70
+EC01:ns-gw-01:magnus.dahl:20261121T164005Z,ns-gw-01,netscaler,magnus.dahl,network_admins,198.51.100.200,64550,HOTELWIFI-GLOBAL,hospitality,2026-11-21T16:40:05Z,2026-11-21T16:41:52Z,107,2,bind ssl vserver gw_vs -certkeyName gw-2026; save ns config,50

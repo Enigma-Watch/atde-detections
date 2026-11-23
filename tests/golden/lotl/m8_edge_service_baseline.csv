@@ -1,0 +1,2 @@
+device,dest,account,logons,first_seen,last_seen
+ns-gw-01,srv-dc-01,svc_nsldap,4326,1792648920,1795240446

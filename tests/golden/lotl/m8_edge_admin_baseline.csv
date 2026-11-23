@@ -1,0 +1,11 @@
+peer_group,asn,asn_org,asn_type,logins,users,first_seen,last_seen
+break_glass,0,INTERNAL,internal,1,1,1793848204,1793848204
+gateway_admins,64500,ATDE-CORP-AMER,corporate,2,1,1793226929,1794959445
+gateway_admins,64511,HEARTLAND-CABLE,residential,1,1,1795207456,1795207456
+monitoring,0,INTERNAL,internal,360,2,1792649275,1795227740
+msp,64560,NORTHFIELD-MSP,managed_service,4,2,1793161528,1794976317
+network_admins,0,INTERNAL,internal,3,2,1793718183,1794910292
+network_admins,64500,ATDE-CORP-AMER,corporate,4,1,1793194365,1795188382
+network_admins,64502,ATDE-CORP-EMEA,corporate,9,2,1792774034,1795171883
+network_admins,64510,PRAIRIENET-BROADBAND,residential,7,1,1793112451,1795016562
+network_admins,64530,RHEIN-DSL,residential,3,1,1793887488,1794995044

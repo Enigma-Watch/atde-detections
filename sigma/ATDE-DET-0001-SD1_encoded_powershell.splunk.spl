@@ -1,0 +1,3 @@
+``` Converted with pySigma 2.1.1 and pysigma-backend-splunk 3.0.1 (no field mapping pipeline: Sysmon field names) ```
+(Image IN ("*\\powershell.exe", "*\\pwsh.exe")) NOT ParentImage="*\\CcmExec.exe"
+| regex CommandLine="(?i)\\s-(e|ec|en|enc|enco|encod|encode|encoded|encodedc|encodedco|encodedcom|encodedcomm|encodedcomma|encodedcomman|encodedcommand)\\s"

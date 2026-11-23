@@ -1,0 +1,3 @@
+hit_id,principal,peer_group,hour,calls,threshold,pattern_hits,origin_hosts,new_hosts,cadence_cv,reasons,risk_score
+AI01:svc-docsum:20261121T210000Z,svc-docsum,summarization,2026-11-21T21:00:00Z,59,26,48,wks-de-3011,wks-de-3011,0.07,volume;new_origin;command_prompts;off_hours,100
+AI01:svc-reportgen:20261121T190000Z,svc-reportgen,summarization,2026-11-21T19:00:00Z,72,26,0,srv-app-02,srv-app-02,1.02,volume;new_origin;off_hours,80

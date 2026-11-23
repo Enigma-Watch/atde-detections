@@ -1,0 +1,33 @@
+title: ATDE SD1 Encoded PowerShell From An Uncommon Parent (Sigma pointer)
+id: 3f0c6a9e-7a51-4c8e-9d0b-8e1f6d2b4a10
+status: experimental
+description: >
+  Pointer rule for ATDE-DET-0001 SD1. Sigma expresses the single-event condition (PowerShell with an abbreviated -EncodedCommand switch) and a
+  static parent exclusion. It cannot express the fleet prevalence baseline (parent seen launching encoded PowerShell on >= 10 hosts in 30 days),
+  the risk score or the >= 2 contributor rule, so the production logic stays in the repository SQL and SPL; this rule is kept for portability to
+  backends that only take Sigma.
+references:
+  - detections/ATDE-DET-0001_lotl_composite/detection.yml
+author: ATDE course (BlackPerl DFIR)
+date: 2026-11-22
+tags:
+  - attack.execution
+  - attack.t1059.001
+  - attack.defense-evasion
+  - attack.t1027.010
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  selection_enc:
+    CommandLine|re: '(?i)\s-(e|ec|en|enc|enco|encod|encode|encoded|encodedc|encodedco|encodedcom|encodedcomm|encodedcomma|encodedcomman|encodedcommand)\s'
+  filter_common_parent:
+    ParentImage|endswith: '\CcmExec.exe'
+  condition: all of selection_* and not filter_common_parent
+falsepositives:
+  - Software deployment agents other than the Configuration Manager client (the prevalence baseline handles these in the production rule)
+level: medium

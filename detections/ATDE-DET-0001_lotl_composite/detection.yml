@@ -1,0 +1,40 @@
+id: ATDE-DET-0001
+title: LOTL composite (Module 1 observables, Module 6 risk rule, Module 7 edge and AI contributors)
+version: 1.1.0
+status: shadow            # runs in Databricks beside Splunk; Splunk keeps alerting until 30 consecutive zero-diff runs
+owner: detection-engineering
+course_trace: [M1, M6, M7, M8]
+description: >
+  Living-off-the-land chain on Windows servers (encoded PowerShell from a rare parent, WMIC remote process creation, remote service creation,
+  log clearing) scored as risk events and combined with the edge admin anomaly (EC01), the first internal pivot (EP01) and AI/LLM API misuse
+  (AI01). A risk object becomes a notable at >= 100 points from >= 2 distinct contributors.
+mitre_attack:
+  SD1: [T1059.001, T1027.010]
+  SD2: [T1047]
+  SD3: [T1543.003, T1569.002]
+  SD4: [T1685.005]        # ATT&CK v19 Indicator Removal: Clear Windows Event Logs
+  EC01: [T1133, T1078.001, T1059.008]
+  EP01: [T1021.001, T1078.002]
+  AI01: [T1078.004, T1496.004, T1588.007]
+data_sources:
+  splunk: [atde:m8:mde:ah, atde:m8:falcon:fdr, atde:m8:citrix:netscaler, atde:m8:cisco:iosxe, atde:m8:aws:bedrock, atde:m8:aws:cloudtrail]
+  delta: [bronze_events, silver_edge, silver_proc, silver_logon, silver_ai_req]
+splunk:
+  macros: [m8_sd_hits, m8_ec01, m8_ep01, m8_ai01, m8_risk_events, m8_rule]
+  saved_searches: ["ATDE M8 - A1 LOTL composite risk events (Splunk production SPL)", "ATDE M8 - A2 LOTL composite notables (Splunk production SPL)"]
+databricks:
+  sql: [sql/lotl_baselines.sql, sql/lotl_composite.sql]
+  notebooks: [notebooks/10_lotl_composite, notebooks/11_lotl_validation_diff]
+  job_tasks: [lotl_composite, lotl_validation_diff, publish_risk_index]
+risk:
+  weights: conf/atde_m8.json#lotl.params
+  threshold: 100
+  min_contributors: 2
+  publish: {index: atde_m8_risk, sourcetype: "atde:m8:dbx:risk", risk_id: "md5(detection_id|hit_id|risk_object_type|risk_object)"}
+tests:
+  golden: tests/golden/lotl/          # a01..a06 and the ten baselines, Splunk-layout CSV
+  regression: tests/test_regression.py
+placement: {tier: "Databricks (shadow) + Splunk RBA (alerting)", wave: 1}
+validation:
+  splunk_vs_databricks: "26 of 26 risk events and 3 of 3 notables match (ATDE M8 - A4, A5)"
+  late_arriving_data: "lookback 3 h with MERGE on risk_id required (relay backlog drill)"

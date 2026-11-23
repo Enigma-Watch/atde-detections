@@ -1,0 +1,10 @@
+principal,active_hours,max_calls
+aarav.shah,69,8
+liam.oconnor,64,8
+rahul.nair,73,8
+svc-chatbot,277,14
+svc-codeassist,275,14
+svc-docsum,269,14
+svc-kb-search,720,4
+svc-reportgen,30,31
+svc-translate,198,6

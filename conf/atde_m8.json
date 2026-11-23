@@ -1,0 +1,80 @@
+{
+ "lotl": {
+  "params": {
+   "det_start": 1795240800,
+   "det_end": 1795305600,
+   "base_start": 1792648800,
+   "base_end": 1795240800,
+   "ec_window": 600,
+   "ep_window": 3600,
+   "ai_sigma": 3,
+   "ai_pattern_min": 3,
+   "risk_threshold": 100,
+   "min_contributors": 2,
+   "tier_critical": 200,
+   "common_parent_hosts": 10,
+   "common_service_hosts": 3,
+   "w_sd1_enc": 30,
+   "w_sd1_downgrade": 30,
+   "w_sd2": 40,
+   "w_sd2_peer": 10,
+   "w_sd3": 40,
+   "w_sd4_sec": 50,
+   "w_sd4_other": 10,
+   "w_ec01": 50,
+   "w_ec01_risky_asn": 20,
+   "w_ep01": 40,
+   "w_ai01": 40,
+   "w_ai01_origin": 20,
+   "w_ai01_pattern": 20,
+   "w_ai01_offhours": 20,
+   "w_ai01_naive": 40,
+   "w_ec01_naive": 50,
+   "w_vp01": 30,
+   "w_ec02": 60
+  }
+ },
+ "token_replay": {
+  "det_start": 1795305600,
+  "det_end": 1795334400,
+  "base_start": 1794096000,
+  "base_end": 1795305600,
+  "score": {
+   "w_travel": 40,
+   "w_asn": 15,
+   "w_risky": 20,
+   "w_fp": 20,
+   "cap": 100,
+   "alert": 50,
+   "v2_min_km": 150,
+   "v2_kmh_floor": 500,
+   "v2_kmh_span": 1500,
+   "road_kmh": 80,
+   "air_kmh": 800,
+   "air_overhead_s": 7200,
+   "dt_floor_s": 60,
+   "ratio_full": 10
+  },
+  "risky": [
+   "hosting",
+   "residential_proxy",
+   "commercial_vpn"
+  ]
+ },
+ "job": {
+  "interval_s": 3600,
+  "offset_s": 300,
+  "lookback_hours": 3,
+  "event_lag_s": 30,
+  "relay_backlog": {
+   "source": "netscaler",
+   "start": 1795246200,
+   "end": 1795249200,
+   "delivered": 1795249260
+  }
+ },
+ "detection_ids": {
+  "lotl": "ATDE-DET-0001",
+  "tr": "ATDE-DET-0004"
+ }
+}

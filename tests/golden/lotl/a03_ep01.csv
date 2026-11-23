@@ -1,0 +1,2 @@
+hit_id,device,ec01_hit,dest,account,logon_type,remote_ip,logon_time,gap_s,risk_score
+EP01:srv-jump-01:adm-mhale:20261121T075802Z,ns-gw-01,EC01:ns-gw-01:nsroot:20261121T074210Z,srv-jump-01,adm-mhale,Network,10.30.0.10,2026-11-21T07:58:02Z,811,40

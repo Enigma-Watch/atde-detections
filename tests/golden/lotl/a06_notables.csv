@@ -1,0 +1,4 @@
+risk_object,risk_object_type,risk_score,contributor_count,contributors,risk_events,first_seen,crossed_at,tier
+wks-de-3011,system,160,2,AI01;SD1,2,2026-11-21T21:02:10Z,2026-11-21T21:04:57Z,high
+adm-mhale,user,110,3,EP01;SD1;SD2,3,2026-11-21T07:58:02Z,2026-11-21T08:06:40Z,high
+srv-jump-01,system,110,3,EP01;SD1;SD2,3,2026-11-21T07:58:02Z,2026-11-21T08:06:40Z,high
