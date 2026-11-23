@@ -1,0 +1,7 @@
+# Every change to detection logic needs a detection engineer; changes to the job or the publish path also need the platform owner.
+/detections/            @atde/detection-engineering
+/sql/                   @atde/detection-engineering
+/lib/atde_dbx/          @atde/detection-engineering
+/conf/                  @atde/detection-engineering
+/workflows/             @atde/detection-engineering @atde/data-platform
+/lib/atde_dbx/publish.py @atde/detection-engineering @atde/data-platform

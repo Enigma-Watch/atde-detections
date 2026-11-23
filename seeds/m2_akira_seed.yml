@@ -1,0 +1,9 @@
+# Module 2 (Akira chain) seed content for this repository, per the SoW: the Module 2 traceability table and its detections are the first content
+# committed here. This manifest lists them by ID; the SPL, KQL and CQL bodies are copied from the Module 2 v1.5 bundle (not part of the Module 8
+# build inputs) in the participant exercise C-3.
+source: ATDE Module 2 v1.5 package
+detections:
+  splunk: [M2-SPL-01, M2-SPL-02, M2-SPL-03, M2-SPL-04, M2-SPL-05, M2-SPL-06, M2-SPL-07, M2-SPL-08, M2-SPL-09, M2-SPL-10]
+  defender_kql: [M2-KQL-01, M2-KQL-02, M2-KQL-03, M2-KQL-04, M2-KQL-05, M2-KQL-06]
+  falcon_cql: [M2-CQL-01, M2-CQL-02, M2-CQL-03, M2-CQL-04, M2-CQL-05]
+status: manifest only

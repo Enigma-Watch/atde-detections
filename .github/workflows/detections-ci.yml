@@ -1,0 +1,18 @@
+name: detections-ci
+on:
+  pull_request:
+    paths: ["detections/**", "sql/**", "lib/**", "conf/**", "notebooks/**", "workflows/**", "tests/**"]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "17"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pyspark==4.0.1 deltalake pyarrow pandas pyyaml
+      - name: Fetch the lab dataset
+        run: echo "Set ATDE_TEST_DATA to the dataset volume or artifact (raw/ and lookups/)"
+      - run: python3 tests/run_ci.py
+        env: {ATDE_TEST_DATA: "${{ vars.ATDE_TEST_DATA }}"}
