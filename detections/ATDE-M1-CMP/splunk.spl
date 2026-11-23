@@ -1,0 +1,25 @@
+``` ATDE-M1-CMP (tuned) | Self-contained composite for detection-as-code: placeholder row, each m1_ref_sdN in its own subsearch, ```
+``` risk objects, SD-4 chain bonus, per-day max per detection, notable when composite_score >= 100 AND distinct_detections >= 2. ```
+| makeresults
+| eval detection_id="placeholder"
+| append maxtime=600 [search `m1_ref_sd1`]
+| append maxtime=600 [search `m1_ref_sd2`]
+| append maxtime=600 [search `m1_ref_sd3`]
+| append maxtime=600 [search `m1_ref_sd4`]
+| where detection_id!="placeholder"
+| eval ro=mvappend("host:".dest, if(isnotnull(target_dest), "host:".target_dest, null()), if(isnotnull(user) AND user!="system", "user:".user, null()))
+| mvexpand ro
+| rex field=ro "^(?<risk_object_type>[^:]+):(?<risk_object>.+)$"
+| eval day=floor(_time/86400)*86400
+| eval other_t=if(detection_id!="ATDE-M1-SD4" AND risk_score>=20, _time, null())
+| eventstats values(other_t) as other_times by risk_object_type risk_object day
+| eval chain_hits=if(detection_id="ATDE-M1-SD4", mvmap(other_times, if(_time - tonumber(other_times) >= 0 AND _time - tonumber(other_times) <= 3600, 1, null())), null())
+| eval chained=if(detection_id="ATDE-M1-SD4" AND mvcount(chain_hits)>0, 1, 0), risk_score=if(chained=1, risk_score+30, risk_score)
+| fields - other_t other_times chain_hits
+| stats max(risk_score) as sd_score min(_time) as first_seen max(_time) as last_seen by risk_object_type risk_object day detection_id
+| eval contribution=detection_id."=".sd_score
+| stats sum(sd_score) as composite_score dc(detection_id) as distinct_detections values(detection_id) as detections values(contribution) as breakdown min(first_seen) as first_seen max(last_seen) as last_seen by risk_object_type risk_object day
+| where composite_score>=100 AND distinct_detections>=2
+| eval day=strftime(day, "%Y-%m-%d"), first_seen=strftime(first_seen, "%Y-%m-%dT%H:%M:%S"), last_seen=strftime(last_seen, "%Y-%m-%dT%H:%M:%S")
+| sort 0 - composite_score risk_object_type risk_object
+| table risk_object_type risk_object day composite_score distinct_detections detections breakdown first_seen last_seen

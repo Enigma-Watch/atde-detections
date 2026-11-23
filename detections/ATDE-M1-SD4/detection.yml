@@ -1,0 +1,34 @@
+id: ATDE-M1-SD4
+name: Event-log clearing and anti-forensic log manipulation
+version: 1.1.0
+status: validated-in-lab  # live Splunk 10.0.0 run 2026-11-20
+owner:
+  team: Detection Engineering
+  contact_role: Detection engineer on rotation
+description: >
+  Security 1102, System 104 (any channel, including Sysmon and Windows PowerShell), wevtutil cl/clear-log
+  launches (local and remote /r:) and PowerShell 4104 script blocks that clear logs. Base score 30. The
+  composite adds +30 when any other contributor scoring >=20 hit the same entity in the preceding 60 minutes.
+attack:
+  version: "v20.1"
+  techniques: [T1685.005]
+  legacy_ids: [T1070.001]
+data_sources:
+  - {sourcetype: "atde:winsec", event_ids: [1102, 4688], required_fields: [SubjectUserName, NewProcessName, CommandLine]}
+  - {sourcetype: "atde:winsys", event_ids: [104], required_fields: [SubjectUserName, Channel]}
+  - {sourcetype: "atde:sysmon", event_ids: [1], required_fields: [Image, CommandLine, User]}
+  - {sourcetype: "atde:powershell", event_ids: [4104], required_fields: [ScriptBlockText, UserId]}
+platforms: {splunk: splunk.spl, defender: null, falcon: null}
+risk:
+  score_rules: ["any clearing signal=30", "chained within 60 min of another contributor>=20: +30 (composite)"]
+  risk_objects: [host, remote target host (/r:), user]
+baseline: {method: none - clearing is rare enough to score every occurrence, window: n/a}
+exceptions:
+  lookup: atde_m1_exceptions
+  entries:
+    - {host: WS-ENG-07, user: dev-ewilson, ticket: CHG-47730, owner: Engineering, expires_utc: "2026-10-20T23:59:59Z (expired - must not suppress)"}
+tests: {positive: tests/positive.ndjson, negative: tests/negative.ndjson, expected: tests/expected.csv}
+known_blind_spots:
+  - Clearing that stops forwarding before it happens (agent stopped, audit policy changed) - pair with "telemetry went silent" checks.
+  - Selective event deletion / log tampering that does not emit 1102 or 104.
+false_positive_estimate: "Calculated against ground truth: 14 alerts, 11 TP, 3 FP (21.4%). The 3 FP are one developer clearing the Application log on WS-ENG-07 (expired exception, composite 80, below threshold)."

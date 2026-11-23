@@ -1,0 +1,17 @@
+// ATDE-M1-SD1 (EDR-native port) | Microsoft Defender XDR Advanced Hunting (KQL)
+// PowerShell v2 downgrade and/or encoded command at process level. Same regexes as the SPL version (RE2-compatible).
+// PRODUCTION: run as-is in Advanced Hunting. LAB: use the runnable fixture version (*.fixture.kql), which swaps Source.
+let Source = DeviceProcessEvents;
+let WindowStart = datetime(2026-10-21T00:00:00Z);   // production: replace both bounds with ago(7d) .. now()
+let WindowEnd = datetime(2026-10-28T00:00:00Z);
+let DowngradeRx = @"(?i)(^|\s)[-/]v(e(r(s(i(o(n)?)?)?)?)?)?\s+['""]?2(\.0)?(['""]|\s|$)";
+let EncodedRx = @"(?i)(^|\s)[-/]e(c|n(c(o(d(e(d(c(o(m(m(a(n(d)?)?)?)?)?)?)?)?)?)?)?)?)?\s+[A-Za-z0-9+/=]{20,}";
+Source
+| where Timestamp >= WindowStart and Timestamp < WindowEnd
+| where FileName =~ "powershell.exe" or ProcessVersionInfoOriginalFileName =~ "PowerShell.EXE"
+| extend Downgrade = ProcessCommandLine matches regex DowngradeRx
+| extend Encoded = ProcessCommandLine matches regex EncodedRx
+| where Downgrade or Encoded
+| extend RiskScore = case(Downgrade and Encoded, 50, Downgrade, 30, 20)
+| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, ProcessCommandLine, Downgrade, Encoded, RiskScore
+| order by Timestamp asc

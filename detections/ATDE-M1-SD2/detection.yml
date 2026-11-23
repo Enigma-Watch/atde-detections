@@ -1,0 +1,32 @@
+id: ATDE-M1-SD2
+name: WMIC remote process creation outside the actor's peer-group baseline
+version: 1.1.0
+status: validated-in-lab  # live Splunk 10.0.0 run 2026-11-20
+owner:
+  team: Detection Engineering
+  contact_role: Detection engineer on rotation
+description: >
+  Flags "wmic /node:<target> process call create" executions. Each execution is compared with what the
+  actor's PEER GROUP (not the individual) did to the same TARGET ROLE during a 21-day baseline. Never-seen
+  peer_group x target_role pairs score 40; peer-normal executions score 5 (kept for context).
+attack:
+  version: "v20.1"
+  techniques: [T1047]
+  legacy_ids: []
+data_sources:
+  - {sourcetype: "atde:sysmon", event_ids: [1], required_fields: [Image, OriginalFileName, CommandLine, User]}
+  - {sourcetype: "atde:winsec", event_ids: [4688], required_fields: [NewProcessName, CommandLine, SubjectUserName]}
+  - {lookup: atde_m1_peer_groups, fields: [user, peer_group]}
+  - {lookup: atde_m1_host_inventory, fields: [host, ip, role]}
+platforms: {splunk: splunk.spl, defender: defender.kql, falcon: falcon.cql}
+risk:
+  score_rules: ["anomalous (peer_group x target_role unseen in baseline)=40", "peer-normal=5"]
+  risk_objects: [host (source), host (target), user]
+baseline: {method: "peer-group: count and distinct users per (peer_group, target_role)", window: "21 days before detection window"}
+exceptions: {lookup: atde_m1_exceptions, entries: []}
+tests: {positive: tests/positive.ndjson, negative: tests/negative.ndjson, expected: tests/expected.csv}
+known_blind_spots:
+  - WMI execution without wmic.exe (PowerShell Invoke-CimMethod / Invoke-WmiMethod, Impacket wmiexec) - target-side WmiPrvSE children are the generic signal.
+  - WMIC is removed from supported Windows 11 builds (2026); servers still ship it. Expect the attacker to switch tooling.
+  - A baseline that already contains attacker activity (baseline poisoning). Mitigation: require >=2 distinct baseline users.
+false_positive_estimate: "Calculated against ground truth: tuned 2 alerts (score 40), 2 TP, 0 FP (0.0%); naive (no peer baseline) 5 alerts, 2 TP, 3 FP (60.0%). Known false negative: remote Win32_Process Create through Invoke-WmiMethod (no wmic.exe) on SRV-SQL-01."

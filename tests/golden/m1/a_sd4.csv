@@ -1,0 +1,15 @@
+_time,detection_id,dest,target_dest,user,risk_score,clear_method,cleared_channel,evidence
+2026-10-22T02:47:29.800Z,ATDE-M1-SD4,SRV-JUMP-01,SRV-FS-01,adm-tnguyen,30,wevtutil_cl,,atde:m8:sysmon
+2026-10-22T02:47:29.800Z,ATDE-M1-SD4,SRV-JUMP-01,SRV-FS-01,adm-tnguyen,30,wevtutil_cl,,atde:m8:winsec
+2026-10-22T02:47:30.100Z,ATDE-M1-SD4,SRV-FS-01,,adm-tnguyen,30,security_log_cleared_1102,Security,atde:m8:winsec
+2026-10-22T02:49:10.000Z,ATDE-M1-SD4,SRV-JUMP-01,,adm-tnguyen,30,wevtutil_cl,,atde:m8:sysmon
+2026-10-22T02:49:10.000Z,ATDE-M1-SD4,SRV-JUMP-01,,adm-tnguyen,30,wevtutil_cl,,atde:m8:winsec
+2026-10-22T02:49:10.250Z,ATDE-M1-SD4,SRV-JUMP-01,,adm-tnguyen,30,log_cleared_104,Microsoft-Windows-Sysmon/Operational,atde:m8:winsys
+2026-10-22T02:49:55.420Z,ATDE-M1-SD4,SRV-JUMP-01,,adm-tnguyen,30,ps_scriptblock_clear,,atde:m8:powershell
+2026-10-22T02:49:55.700Z,ATDE-M1-SD4,SRV-JUMP-01,,adm-tnguyen,30,log_cleared_104,Windows PowerShell,atde:m8:winsys
+2026-10-22T02:50:20.000Z,ATDE-M1-SD4,SRV-JUMP-01,,adm-tnguyen,30,wevtutil_cl,,atde:m8:sysmon
+2026-10-22T02:50:20.000Z,ATDE-M1-SD4,SRV-JUMP-01,,adm-tnguyen,30,wevtutil_cl,,atde:m8:winsec
+2026-10-22T02:50:20.300Z,ATDE-M1-SD4,SRV-JUMP-01,,adm-tnguyen,30,security_log_cleared_1102,Security,atde:m8:winsec
+2026-10-24T09:52:13.640Z,ATDE-M1-SD4,WS-ENG-07,,dev-ewilson,30,wevtutil_cl,,atde:m8:sysmon
+2026-10-24T09:52:13.640Z,ATDE-M1-SD4,WS-ENG-07,,dev-ewilson,30,wevtutil_cl,,atde:m8:winsec
+2026-10-24T09:52:13.850Z,ATDE-M1-SD4,WS-ENG-07,,dev-ewilson,30,log_cleared_104,Application,atde:m8:winsys

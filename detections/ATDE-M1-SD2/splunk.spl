@@ -1,0 +1,21 @@
+``` ATDE-M1-SD2 (tuned) | WMIC remote process creation, baselined against the admin PEER GROUP and target host role ```
+``` Baseline 2026-09-30..2026-10-20 (21 days), detection 2026-10-21..2026-10-27, one pass. ATT&CK v20.1: T1047 Windows Management Instrumentation (Execution) ```
+``` Copy from this file, not from chat or e-mail: chat apps turn straight quotes into curly quotes and drop backslashes. ```
+index=atde_m1 `atde_m1_full_window` ((sourcetype="atde:sysmon" EventID=1) OR (sourcetype="atde:winsec" EventID=4688))
+| eval process_path=coalesce(Image, NewProcessName)
+| where (match(process_path, "(?i)\\\\wmic\.exe$") OR OriginalFileName="wmic.exe") AND match(CommandLine, "(?i)/node:") AND match(CommandLine, "(?i)process\s+call\s+create")
+| `atde_m1_norm`
+| rex field=CommandLine "(?i)/node:\s*\"?(?<target_raw>[^\s\"]+)"
+| lookup atde_m1_host_inventory ip AS target_raw OUTPUT host AS target_by_ip
+| eval target_dest=coalesce(target_by_ip, upper(replace(target_raw, "\..*$", "")))
+| lookup atde_m1_host_inventory host AS target_dest OUTPUT role AS target_role
+| lookup atde_m1_peer_groups user OUTPUT peer_group
+| fillnull value="unknown" peer_group target_role
+| eval period=if(_time < `atde_m1_detect_start`, "baseline", "detect"), day=floor(_time/86400)*86400
+| stats min(_time) as _time values(sourcetype) as evidence by period day dest user peer_group target_dest target_role CommandLine
+| eval is_baseline=if(period="baseline", 1, 0), baseline_user=if(period="baseline", user, null())
+| eventstats sum(is_baseline) as peer_baseline_events dc(baseline_user) as peer_baseline_users by peer_group target_role
+| where period="detect"
+| eval peer_status=if(peer_baseline_events>0, "peer-normal", "anomalous"), risk_score=if(peer_baseline_events>0, 5, 40), detection_id="ATDE-M1-SD2"
+| eval risk_message=user." (".peer_group.") ran WMIC process call create on ".target_dest." (".target_role."): ".peer_status
+| table _time detection_id dest target_dest user risk_score peer_group target_role peer_baseline_events peer_baseline_users peer_status evidence CommandLine risk_message

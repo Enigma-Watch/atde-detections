@@ -1,0 +1,35 @@
+id: ATDE-M1-SD1
+name: PowerShell version downgrade and encoded-command execution
+version: 1.1.0
+status: validated-in-lab  # live Splunk 10.0.0 run 2026-11-20
+owner:
+  team: Detection Engineering
+  contact_role: Detection engineer on rotation
+description: >
+  Flags powershell.exe launches that request the 2.0 engine (any unambiguous prefix of -Version, "-" or "/")
+  and/or pass a Base64 -EncodedCommand (any prefix from -e to -EncodedCommand), plus Windows PowerShell 400
+  events whose EngineVersion is 2.x. Sysmon 1, Security 4688 and PowerShell 400 rows for the same execution
+  are collapsed per UTC day, host and command line.
+attack:
+  version: "v20.1"
+  techniques: [T1689, T1059.001, T1027.010]
+  legacy_ids: [T1562.010]
+data_sources:
+  - {sourcetype: "atde:sysmon", event_ids: [1], required_fields: [Image, OriginalFileName, CommandLine, User, ParentImage]}
+  - {sourcetype: "atde:winsec", event_ids: [4688], required_fields: [NewProcessName, CommandLine, SubjectUserName, ParentProcessName]}
+  - {sourcetype: "atde:powershell", event_ids: [400], required_fields: [EngineVersion, HostApplication]}
+platforms: {splunk: splunk.spl, defender: defender.kql, falcon: falcon.cql}
+risk:
+  score_rules: ["downgrade+encoded=50", "downgrade=30", "encoded=20"]
+  risk_objects: [host, user]
+baseline: {method: none (behavioural flags); fleet prevalence handled by composite max-per-detection rule, window: n/a}
+exceptions:
+  lookup: atde_m1_exceptions
+  entries:
+    - {host: SRV-APP-02, user: svc_legacyexport, ticket: CHG-48211, owner: Business Apps, expires_utc: "2026-12-31T23:59:59Z"}
+tests: {positive: tests/positive.ndjson, negative: tests/negative.ndjson, expected: tests/expected.csv}
+known_blind_spots:
+  - PowerShell 2.0 hosted in-process by another binary (no powershell.exe launch) - only EID 400 reveals it.
+  - Windows 11 24H2+ and Server 2025 no longer ship the 2.0 engine; a downgrade ATTEMPT there fails but is still a signal.
+  - EDR ports see the command line only; they cannot see EID 400 EngineVersion.
+false_positive_estimate: "Calculated against ground truth (risk events with score >= 20, detection window): tuned 192 alerts, 3 TP, 189 FP (98.4%); naive (no exceptions) 199 alerts, 3 TP, 196 FP (98.5%). The 189 benign rows are the SCCM encoded health script (20 points, never notable alone); the tuned version removes the 7 legacy PowerShell 2.0 export rows."

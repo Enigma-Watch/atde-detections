@@ -1,0 +1,35 @@
+id: ATDE-M1-CMP
+name: Composite nation-state LOTL risk package
+version: 1.1.0
+status: validated-in-lab  # live Splunk 10.0.0 run 2026-11-20
+owner:
+  team: Detection Engineering
+  contact_role: Detection engineer on rotation
+description: >
+  Sums SD1-SD4 per risk object (host, remote target host, user) per UTC day. Each sub-detection counts once
+  at its maximum score. SD4 receives +30 when chained. Notable when composite_score >= 100 and at least two
+  distinct sub-detections contribute.
+attack:
+  version: "v20.1"
+  techniques: [T1689, T1059.001, T1027.010, T1047, T1543.003, T1569.002, T1685.005]
+  legacy_ids: [T1562.010, T1070.001]
+components: [ATDE-M1-SD1, ATDE-M1-SD2, ATDE-M1-SD3, ATDE-M1-SD4]
+risk:
+  threshold: 100
+  min_distinct_detections: 2
+  max_single_detection_score: 60
+  rationale: "No single sub-detection can reach 100 (max 60), so every notable needs corroboration. Highest benign entity-day in the lab window = 80."
+exceptions: {inherited_from: [ATDE-M1-SD1, ATDE-M1-SD4], lookup: atde_m1_exceptions}
+tuning:
+  - "Naive whole-window sum replaced by per-UTC-day buckets, max score per sub-detection, chain bonus and the distinct-detection gate (FP 82.8% -> 0.0%)."
+  - "Tested option: chain prerequisite 25 lowers the highest benign entity-day (WS-ENG-07) from 80 to 50 with the 3 notables unchanged."
+tests: {expected: tests/expected.csv, full_entity_scores: tests/composite_all_entities.csv}
+carry_forward:
+  module_6: "Decompose into risk-index contributors with 1-minute searches; compare latency."
+  module_7: "Edge-device session anomaly and AI-API anomaly join as additional contributors."
+  module_8: "Port to Databricks SQL/PySpark; diff flagged set against tests/expected.csv."
+known_blind_spots:
+  - UTC-day grouping splits a chain that crosses midnight; a rolling 24h window (streamstats time_window) fixes it at higher cost.
+  - Remote execution through PowerShell WMI cmdlets (Invoke-WmiMethod) is invisible to SD-2 (case C2, SRV-SQL-01); CH1 closes it as a candidate fifth contributor.
+  - Attacker activity spread over several days at low volume never accumulates; Module 9 extended-window sweep addresses this.
+false_positive_estimate: "Calculated against ground truth (entity level): tuned 3 notables, 3 TP, 0 FP (0.0%), recall 3 of 5 attack entities (60.0%; SRV-DC-01 at 60 and SRV-SQL-01 via the WMI false negative are missed); 0 of 190 benign entity-days alert; highest benign 80 (WS-ENG-07). Naive whole-window sum: 29 alerts, 5 TP, 24 FP (82.8%)."

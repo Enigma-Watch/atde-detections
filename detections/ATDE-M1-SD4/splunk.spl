@@ -1,0 +1,15 @@
+``` ATDE-M1-SD4 | Event-log clearing and anti-forensics as a first-class signal (base score 30; composite adds +30 when chained) ```
+``` Sources: Security 1102, System 104 (any channel incl. Sysmon), wevtutil cl (Sysmon 1 / 4688), PowerShell 4104 Clear-EventLog. ATT&CK v20.1: T1685.005 Clear Windows Event Logs (Defense Impairment) ```
+``` Copy from this file, not from chat or e-mail: chat apps turn straight quotes into curly quotes and drop backslashes. ```
+index=atde_m1 `atde_m1_detect_window` ((sourcetype="atde:winsec" EventID=1102) OR (sourcetype="atde:winsys" EventID=104) OR (sourcetype="atde:sysmon" EventID=1) OR (sourcetype="atde:winsec" EventID=4688) OR (sourcetype="atde:powershell" EventID=4104))
+| eval process_path=coalesce(Image, NewProcessName)
+| eval clear_method=case(EventID=1102, "security_log_cleared_1102", EventID=104, "log_cleared_104", EventID=4104 AND match(ScriptBlockText, "(?i)(clear-eventlog|remove-eventlog|limit-eventlog|\.ClearLog\(|wevtutil(\.exe)?\s+(cl|clear-log)\b)"), "ps_scriptblock_clear", (EventID=1 OR EventID=4688) AND match(process_path, "(?i)\\\\wevtutil\.exe$") AND match(CommandLine, "(?i)\s(cl|clear-log)\s"), "wevtutil_cl")
+| where isnotnull(clear_method)
+| `atde_m1_norm`
+| rex field=CommandLine "(?i)/r:\s*\"?(?<remote_raw>[^\s\"]+)"
+| eval target_dest=if(isnotnull(remote_raw), upper(replace(remote_raw, "\..*$", "")), null())
+| eval cleared_channel=coalesce(Channel, if(EventID=1102, "Security", null())), detection_id="ATDE-M1-SD4", risk_score=30
+| lookup atde_m1_exceptions detection_id host AS dest user OUTPUT expires_epoch ticket AS exception_ticket
+| where isnull(expires_epoch) OR _time > tonumber(expires_epoch)
+| eval risk_message=clear_method." on ".dest.if(isnotnull(target_dest), " targeting ".target_dest, "")
+| table _time detection_id dest target_dest user risk_score clear_method cleared_channel sourcetype risk_message

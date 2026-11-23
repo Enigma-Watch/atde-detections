@@ -1,0 +1,16 @@
+# Module 8 Part A: Databricks port of ATDE-M1-CMP (this package is the Module 1 v1.1 seed, unchanged; this file is the Module 8 addition)
+id: ATDE-M1-CMP
+port_version: 1.1.0
+status: shadow    # Splunk keeps alerting until 30 consecutive zero-diff runs
+databricks:
+  sql: sql/m1_composite.sql
+  library: lib/atde_dbx/m1.py
+  notebooks: [notebooks/15_m1_composite, notebooks/16_m1_validation_diff]
+  job_tasks: [m1_composite, m1_validation_diff, publish_risk_index]
+splunk: {macros: [m8_m1_sd1, m8_m1_sd2, m8_m1_sd3, m8_m1_sd4, m8_m1_contributions, m8_m1_composite], renamed_from: "Module 1 m1_ref_*"}
+validation:
+  against_module1: "195 of 195 risk-object days, 3 of 3 notables, SD4 14 of 14 identical to tests/composite_all_entities.csv and tests/expected.csv"
+  against_splunk: "A4 226 of 226 contribution keys, A5 3 of 3 notables"
+  variances: ["V7 milliseconds: Splunk renders a float time and truncates (.737 shown as .736); compare to the second", "V8 lookups are case-insensitive in Module 1 (case_sensitive_match = false); joins on lower()"]
+tests: {golden: tests/golden/m1/, regression: tests/run_ci.py golden_output_v11}
+placement: {tier: "Databricks (shadow) + Splunk RBA (alerting)", wave: 1}

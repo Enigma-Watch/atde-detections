@@ -1,0 +1,20 @@
+``` ATDE-M1-SD1 (tuned) | PowerShell version downgrade and encoded-command execution, process-tree level ```
+``` Sources: Sysmon EID 1, Security 4688 (hosts without Sysmon), Windows PowerShell 400 (EngineVersion). Exceptions lookup with expiry applied. ```
+``` ATT&CK v20.1: T1689 Downgrade Attack (Defense Impairment), T1059.001 PowerShell (Execution), T1027.010 Command Obfuscation (Stealth) ```
+``` Instructor macro: m1_ref_sd1. Participant macro: m1_sd1 (private, Destination app ATDE Module 1 Lab). ```
+``` Copy from this file, not from chat or e-mail: chat apps turn straight quotes into curly quotes and drop backslashes. ```
+index=atde_m1 `atde_m1_detect_window` ((sourcetype="atde:sysmon" EventID=1) OR (sourcetype="atde:winsec" EventID=4688) OR (sourcetype="atde:powershell" EventID=400))
+| eval process_path=coalesce(Image, NewProcessName, if(EventID=400, "powershell_engine", null())), cmd=coalesce(CommandLine, HostApplication)
+| where EventID=400 OR match(process_path, "(?i)\\\\powershell\.exe$") OR OriginalFileName="PowerShell.EXE"
+| `atde_m1_norm`
+| eval downgrade=if(match(cmd, "(?i)(^|\s)[-/]v(e(r(s(i(o(n)?)?)?)?)?)?\s+['\"]?2(\.0)?(['\"]|\s|$)") OR like(EngineVersion, "2.%"), 1, 0)
+| eval encoded=if(match(cmd, "(?i)(^|\s)[-/]e(c|n(c(o(d(e(d(c(o(m(m(a(n(d)?)?)?)?)?)?)?)?)?)?)?)?)?\s+[A-Za-z0-9+/=]{20,}"), 1, 0)
+| where downgrade=1 OR encoded=1
+| eval day=floor(_time/86400)*86400, parent=coalesce(ParentImage, ParentProcessName)
+| stats min(_time) as _time values(user) as user values(parent) as parent values(sourcetype) as evidence max(downgrade) as downgrade max(encoded) as encoded by day dest cmd
+| eval user=mvindex(user, 0), detection_id="ATDE-M1-SD1"
+| lookup atde_m1_exceptions detection_id host AS dest user OUTPUT expires_epoch ticket AS exception_ticket
+| where isnull(expires_epoch) OR _time > tonumber(expires_epoch)
+| eval risk_score=case(downgrade=1 AND encoded=1, 50, downgrade=1, 30, encoded=1, 20)
+| eval risk_message="PowerShell ".if(downgrade=1, "v2 downgrade ", "").if(encoded=1, "encoded command ", "")."on ".dest
+| table _time detection_id dest user risk_score downgrade encoded parent evidence cmd risk_message

@@ -1,0 +1,17 @@
+``` ATDE-M1-SD3 | New Windows service on a host with NO service-creation baseline (45) or with a suspicious ImagePath (25) ```
+``` Sources: Security 4697 (creator identity), System 7045 (SCM). ATT&CK v20.1: T1543.003 Windows Service (Persistence, Privilege Escalation), T1569.002 Service Execution (Execution) ```
+``` Copy from this file, not from chat or e-mail: chat apps turn straight quotes into curly quotes and drop backslashes. ```
+index=atde_m1 `atde_m1_full_window` ((sourcetype="atde:winsec" EventID=4697) OR (sourcetype="atde:winsys" EventID=7045))
+| `atde_m1_norm`
+| eval service_path=coalesce(ServiceFileName, ImagePath), creator=if(EventID=4697, user, null())
+| eval period=if(_time < `atde_m1_detect_start`, "baseline", "detect"), day=floor(_time/86400)*86400
+| stats min(_time) as _time values(creator) as user values(sourcetype) as evidence by period day dest ServiceName service_path
+| eval is_baseline=if(period="baseline", 1, 0)
+| eventstats sum(is_baseline) as host_baseline_installs by dest
+| where period="detect"
+| eval suspicious_path=if(match(service_path, "(?i)(cmd(\.exe)?\s+/c|powershell|\\\\temp\\\\|\\\\users\\\\public\\\\|\\\\appdata\\\\|\s-e(nc|c)?\s)"), 1, 0)
+| eval risk_score=case(host_baseline_installs=0, 45, suspicious_path=1, 25, true(), 0)
+| where risk_score>0
+| eval user=mvindex(user, 0), detection_id="ATDE-M1-SD3"
+| eval risk_message="Service ".ServiceName." installed on ".dest.if(host_baseline_installs=0, " (no service-creation baseline)", " (suspicious ImagePath)")
+| table _time detection_id dest user risk_score ServiceName service_path host_baseline_installs suspicious_path evidence risk_message

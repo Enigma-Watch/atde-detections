@@ -1,0 +1,36 @@
+# ATDE detection metadata template (YAML). Fill every field; use "n/a" with a reason rather than deleting a key.
+id: ATDE-M1-SDx
+name: ""
+version: 0.1.0
+status: draft            # draft | validated-in-lab | production
+owner:
+  team: ""
+  contact_role: ""       # role, not a person's name or e-mail
+description: ""
+attack:
+  version: "v20.1"
+  techniques: []         # e.g. [T1047]
+  legacy_ids: []         # IDs used by tooling still on older ATT&CK versions
+data_sources:
+  - sourcetype: ""
+    event_ids: []
+    required_fields: []
+platforms:
+  splunk: splunk.spl
+  defender: null
+  falcon: null
+risk:
+  score_rules: []        # e.g. ["downgrade+encoded=50", "downgrade=30", "encoded=20"]
+  risk_objects: []       # host | user
+baseline:
+  method: ""             # e.g. peer-group (peer_group x target_role), host history, none
+  window: ""
+exceptions:
+  lookup: atde_m1_exceptions
+  entries: []            # each: {host, user, ticket, owner, expires_utc}
+tests:
+  positive: tests/positive.ndjson
+  negative: tests/negative.ndjson
+  expected: tests/expected.csv
+known_blind_spots: []
+false_positive_estimate: ""   # measured on the lab detection window

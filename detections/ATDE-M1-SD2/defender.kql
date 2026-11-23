@@ -1,0 +1,29 @@
+// ATDE-M1-SD2 (EDR-native port) | Microsoft Defender XDR Advanced Hunting (KQL)
+// WMIC remote process creation with an IN-QUERY peer-group baseline (baseline window precedes the detection window).
+// PRODUCTION: PeerGroups/HostRoles come from a maintained CSV (externaldata) - replace the storage URL with your own;
+// DeviceInfo / IdentityInfo can replace them where those attributes are maintained in the tenant.
+let Source = DeviceProcessEvents;
+let PeerGroups = externaldata(AccountName:string, PeerGroup:string)[@"https://REPLACE-WITH-YOUR-STORAGE/atde_m1_peer_groups_kql.csv"] with (format="csv", ignoreFirstRecord=true);
+let HostRoles = externaldata(TargetHost:string, TargetRole:string)[@"https://REPLACE-WITH-YOUR-STORAGE/atde_m1_host_roles_kql.csv"] with (format="csv", ignoreFirstRecord=true);
+let BaselineStart = datetime(2026-09-30T00:00:00Z);
+let DetectStart = datetime(2026-10-21T00:00:00Z);
+let DetectEnd = datetime(2026-10-28T00:00:00Z);
+let Wmic = Source
+    | where Timestamp >= BaselineStart and Timestamp < DetectEnd
+    | where FileName =~ "wmic.exe" or ProcessVersionInfoOriginalFileName =~ "wmic.exe"
+    | where ProcessCommandLine contains "/node:" and ProcessCommandLine matches regex @"(?i)process\s+call\s+create"
+    | extend TargetHost = toupper(extract(@"(?i)/node:\s*""?([^\s""\.]+)", 1, ProcessCommandLine))
+    | join kind=leftouter (PeerGroups) on AccountName
+    | join kind=leftouter (HostRoles) on TargetHost
+    | extend PeerGroup = iff(isempty(PeerGroup), "unknown", PeerGroup), TargetRole = iff(isempty(TargetRole), "unknown", TargetRole)
+    | extend Period = iff(Timestamp < DetectStart, "baseline", "detect");
+let Baseline = Wmic
+    | where Period == "baseline"
+    | summarize PeerBaselineEvents = count(), PeerBaselineUsers = dcount(AccountName) by PeerGroup, TargetRole;
+Wmic
+| where Period == "detect"
+| join kind=leftouter (Baseline) on PeerGroup, TargetRole
+| extend PeerBaselineEvents = coalesce(PeerBaselineEvents, 0)
+| extend PeerStatus = iff(PeerBaselineEvents > 0, "peer-normal", "anomalous"), RiskScore = iff(PeerBaselineEvents > 0, 5, 40)
+| project Timestamp, DeviceName, AccountName, PeerGroup, TargetHost, TargetRole, PeerBaselineEvents, PeerStatus, RiskScore, ProcessCommandLine
+| order by Timestamp asc

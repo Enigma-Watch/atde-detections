@@ -1,0 +1,30 @@
+id: ATDE-M1-SD3
+name: New Windows service on a host with no service-creation baseline
+version: 1.1.0
+status: validated-in-lab  # live Splunk 10.0.0 run 2026-11-20
+owner:
+  team: Detection Engineering
+  contact_role: Detection engineer on rotation
+description: >
+  Security 4697 and System 7045 for the same install are collapsed. A host with zero installs in the 21-day
+  baseline scores 45 for any new service; a host with a baseline scores 25 only when the ImagePath is
+  suspicious (cmd /c, powershell, Temp, Users\Public, AppData, -enc). Normal installs on baselined hosts drop out.
+attack:
+  version: "v20.1"
+  techniques: [T1543.003, T1569.002]
+  legacy_ids: []
+data_sources:
+  - {sourcetype: "atde:winsec", event_ids: [4697], required_fields: [ServiceName, ServiceFileName, SubjectUserName]}
+  - {sourcetype: "atde:winsys", event_ids: [7045], required_fields: [ServiceName, ImagePath]}
+platforms: {splunk: splunk.spl, defender: null, falcon: null}
+risk:
+  score_rules: ["no host baseline=45", "baseline + suspicious ImagePath=25"]
+  risk_objects: [host, user (creator from 4697)]
+baseline: {method: "host history of service installs", window: "21 days"}
+exceptions: {lookup: atde_m1_exceptions, entries: []}
+tests: {positive: tests/positive.ndjson, negative: tests/negative.ndjson, expected: tests/expected.csv}
+known_blind_spots:
+  - 4697 requires the "Audit Security System Extension" subcategory; 7045 has no creator account.
+  - Services created by direct registry writes without SCM APIs (Sysmon 13 on ...\Services\<name>\ImagePath is the fallback).
+  - Change-window installs on unbaselined hosts (SRV-PRINT-01) score 45 alone - kept below threshold by the composite.
+false_positive_estimate: "Calculated against ground truth: 2 alerts, 1 TP (MsDtcSync on SRV-FS-01), 1 FP (LxPrintHelper change-window install on SRV-PRINT-01), 50.0%. The FP never reaches a notable (single detection)."
