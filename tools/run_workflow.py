@@ -57,7 +57,7 @@ def run_notebook(path, g):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--job", default=os.path.join(REPO, "workflows", "atde_m8_detections_job.json"))
+    ap.add_argument("--job", default=os.path.join(REPO, "workflows", "atde_m8_v11_job.json"))
     ap.add_argument("--param", action="append", default=[])
     ap.add_argument("--lake", required=True)
     ap.add_argument("--log", required=True)

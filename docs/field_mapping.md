@@ -3,6 +3,17 @@
 Every row maps one Splunk construct used by ATDE-DET-0001 or ATDE-DET-0004 to its Databricks equivalent in this repository. The right-hand column
 is what the code does; the variance controls are measured in notebooks/12 and tools/drills.py on the lab data.
 
+## Module 1 composite (ATDE-M1-CMP, Module 8 v1.1 Part A)
+
+| Splunk (Module 1) | Databricks | Where |
+|---|---|---|
+| `TIMESTAMP_FIELDS = TimeCreated`, `%3N` | `unix_millis(to_timestamp(...))`: whole milliseconds | lib/atde_dbx/m1.py land() |
+| `atde_m1_norm` | `m1.silver()`: upper host, lower user after the last backslash, machine and service accounts to `system` | lib/atde_dbx/m1.py |
+| lookups with `case_sensitive_match = false` | joins on `lower()` (V8) | sql/m1_composite.sql |
+| `eventstats values(other_t) by object day` + `mvmap(...)` | `collect_set() OVER (PARTITION BY ...)` + `exists()` | m1_contributions |
+| `mvappend(...)` + `mvexpand` | `explode(filter(array(named_struct(...)), x -> x IS NOT NULL))` | m1_contrib_base |
+| default `_time` column (float truncated: `.736`) | exact milliseconds (`.737`) | V7: compare to the second |
+
 ## Parsing (props.conf to bronze and silver)
 
 | Splunk | Databricks | Where |
@@ -33,7 +44,7 @@ is what the code does; the variance controls are measured in notebooks/12 and to
 | `outputlookup` baseline | Delta table written by the weekly baseline task | |
 | summary index / risk index | `gold_risk_outbox` merged on `risk_id`, posted to HEC | |
 
-## Measured variance controls (lab data, against the Splunk output)
+## Measured variance controls, Module 7 composite (extension, lab data, against the Splunk output)
 
 | Control removed | Risk events (of 26) | Notables (of 3) |
 |---|---|---|

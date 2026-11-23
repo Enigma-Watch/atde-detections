@@ -19,7 +19,7 @@ COLS = ["event_time", "time", "risk_id", "detection_id", "contributor", "risk_ob
 def risk_rows(df, detection_id, job_run_id):
     """df: risk events with t (epoch), risk_object, risk_object_type, risk_score, contributor, threat_object, mitre_attack, hit_id."""
     return df.select(
-        F.col("t").cast("long").alias("event_time"), F.date_format(F.timestamp_seconds("t"), "yyyy-MM-dd'T'HH:mm:ss'Z'").alias("time"),
+        F.round(F.col("t").cast("double"), 3).alias("event_time"), F.date_format(F.timestamp_seconds(F.floor("t")), "yyyy-MM-dd'T'HH:mm:ss'Z'").alias("time"),
         F.md5(F.concat_ws("|", F.lit(detection_id), "hit_id", "risk_object_type", "risk_object")).alias("risk_id"), F.lit(detection_id).alias("detection_id"),
         "contributor", "risk_object", "risk_object_type", F.col("risk_score").cast("double").alias("risk_score"), "threat_object", "mitre_attack", "hit_id",
         F.lit("databricks").alias("source_system"), F.lit(job_run_id).alias("job_run_id"))
@@ -36,6 +36,7 @@ def to_ndjson(rows):
             raise ValueError(f"risk event contract: {missing} null in {d.get('hit_id')}")
         if isinstance(d.get("risk_score"), float) and d["risk_score"].is_integer():
             d["risk_score"] = int(d["risk_score"])   # 70.0 -> 70, as the SPL risk_score renders; 71.1 stays 71.1
+        d["event_time"] = f"{float(d['event_time']):.3f}"   # milliseconds kept as text: TIME_FORMAT = %s.%3N
         out.append(json.dumps({k: d[k] for k in COLS}, separators=(",", ":")))
     return out
 
@@ -48,7 +49,7 @@ def post_hec(lines, url, token, verify=True, batch=100, index=INDEX):
         body = ""
         for ln in lines[i:i + batch]:
             ev = json.loads(ln)
-            body += json.dumps(dict(time=ev["event_time"], index=index, sourcetype=SOURCETYPE, source=SOURCE, event=ev), separators=(",", ":"))
+            body += json.dumps(dict(time=float(ev["event_time"]), index=index, sourcetype=SOURCETYPE, source=SOURCE, event=ev), separators=(",", ":"))
         req = urllib.request.Request(url.rstrip("/") + "/services/collector/event", data=body.encode(), method="POST")
         req.add_header("Authorization", "Splunk " + token)
         try:

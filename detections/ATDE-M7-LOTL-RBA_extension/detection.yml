@@ -1,7 +1,7 @@
-id: ATDE-DET-0001
+id: ATDE-M7-LOTL-RBA
 title: LOTL composite (Module 1 observables, Module 6 risk rule, Module 7 edge and AI contributors)
 version: 1.1.0
-status: shadow            # runs in Databricks beside Splunk; Splunk keeps alerting until 30 consecutive zero-diff runs
+status: extension    # Module 8 v1.0 port of the composite in its Module 7 form; v1.1 Part A ports ATDE-M1-CMP
 owner: detection-engineering
 course_trace: [M1, M6, M7, M8]
 description: >

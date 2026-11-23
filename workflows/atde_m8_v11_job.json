@@ -1,0 +1,124 @@
+{
+  "name": "atde-m8-v11-detections",
+  "description": "ATDE Module 8 v1.1: ATDE-M1-CMP (Module 1 composite) and ATDE-M4-TR (Module 4 token replay with the v3 travel term) on Delta tables, validated against Splunk and published to the Splunk risk index. Jobs API job settings.",
+  "tags": {
+    "course": "ATDE",
+    "module": "8",
+    "owner": "detection-engineering"
+  },
+  "git_source": {
+    "git_url": "https://github.example/atde/atde-detections.git",
+    "git_provider": "gitHub",
+    "git_branch": "main"
+  },
+  "schedule": {
+    "quartz_cron_expression": "0 5 * * * ?",
+    "timezone_id": "UTC",
+    "pause_status": "PAUSED"
+  },
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 3600,
+  "parameters": [
+    {
+      "name": "catalog",
+      "default": "atde_lab"
+    },
+    {
+      "name": "schema",
+      "default": "atde_m8"
+    },
+    {
+      "name": "raw_path",
+      "default": "/Volumes/atde_lab/atde_m8/landing/raw"
+    },
+    {
+      "name": "lookup_path",
+      "default": "/Volumes/atde_lab/atde_m8/landing/lookups"
+    },
+    {
+      "name": "export_path",
+      "default": "/Volumes/atde_lab/atde_m8/landing/splunk_exports"
+    },
+    {
+      "name": "lookback_hours",
+      "default": "3"
+    },
+    {
+      "name": "hec_url",
+      "default": ""
+    },
+    {
+      "name": "hec_index",
+      "default": "atde_m8_risk"
+    },
+    {
+      "name": "hec_verify_tls",
+      "default": "true"
+    },
+    {
+      "name": "run_id",
+      "default": "{{job.run_id}}"
+    }
+  ],
+  "job_clusters": [
+    {
+      "job_cluster_key": "atde_m8_cluster",
+      "new_cluster": {
+        "spark_version": "15.4.x-scala2.12",
+        "node_type_id": "<node type for your cloud>",
+        "num_workers": 1,
+        "data_security_mode": "SINGLE_USER",
+        "spark_conf": {
+          "spark.sql.session.timeZone": "UTC"
+        }
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "task_key": "m1_composite",
+      "job_cluster_key": "atde_m8_cluster",
+      "notebook_task": {
+        "notebook_path": "notebooks/15_m1_composite",
+        "source": "GIT"
+      }
+    },
+    {
+      "task_key": "m1_validation_diff",
+      "depends_on": [
+        {
+          "task_key": "m1_composite"
+        }
+      ],
+      "job_cluster_key": "atde_m8_cluster",
+      "notebook_task": {
+        "notebook_path": "notebooks/16_m1_validation_diff",
+        "source": "GIT"
+      }
+    },
+    {
+      "task_key": "m4_token_replay",
+      "job_cluster_key": "atde_m8_cluster",
+      "notebook_task": {
+        "notebook_path": "notebooks/25_m4_token_replay",
+        "source": "GIT"
+      }
+    },
+    {
+      "task_key": "publish_risk_index",
+      "depends_on": [
+        {
+          "task_key": "m1_validation_diff"
+        },
+        {
+          "task_key": "m4_token_replay"
+        }
+      ],
+      "job_cluster_key": "atde_m8_cluster",
+      "notebook_task": {
+        "notebook_path": "notebooks/35_publish_v11",
+        "source": "GIT"
+      }
+    }
+  ]
+}

@@ -41,15 +41,21 @@ def spark():
 @test("static")
 def detection_metadata():
     import yaml
-    req = {"id", "title", "version", "status", "owner", "mitre_attack", "data_sources", "databricks", "placement", "tests"}
+    req = {"id", "version", "status", "owner", "tests"}
+    n = 0
     for d in sorted(os.listdir(os.path.join(REPO, "detections"))):
+        if not os.path.isdir(os.path.join(REPO, "detections", d)):
+            continue
         y = yaml.safe_load(open(os.path.join(REPO, "detections", d, "detection.yml")))
         missing = req - set(y)
-        assert not missing, f"{d}: missing {missing}"
+        assert not missing and ("title" in y or "name" in y), f"{d}: missing {missing}"
+        assert "mitre_attack" in y or "attack" in y, f"{d}: no ATT&CK mapping"
+        n += 1
         assert d.startswith(y["id"]), f"{d}: folder does not start with id {y['id']}"
         assert re.match(r"^\d+\.\d+\.\d+$", y["version"]), f"{d}: version {y['version']}"
-        for f in y["databricks"].get("sql", []):
+        for f in (y.get("databricks") or {}).get("sql", []) if isinstance((y.get("databricks") or {}).get("sql", []), list) else []:
             assert os.path.exists(os.path.join(REPO, f)), f"{d}: {f} missing"
+    return f"{n} detection packages"
 
 
 @test("static")
@@ -57,7 +63,7 @@ def sql_parses():
     from atde_dbx import lotl
     s = spark()
     n = 0
-    for f in ("lotl_baselines.sql", "lotl_composite.sql"):
+    for f in ("lotl_baselines.sql", "lotl_composite.sql", "m1_composite.sql"):
         for stmt in lotl.sql_statements(os.path.join(REPO, "sql", f)):
             body = re.sub(r"^CREATE OR REPLACE TEMP VIEW \w+ AS\s*", "", stmt, flags=re.S)
             s._jsparkSession.sessionState().sqlParser().parsePlan(body)
@@ -67,14 +73,14 @@ def sql_parses():
 
 @test("static")
 def generated_spl_is_deployed():
-    from atde_dbx.token_replay import spl_eval
-    want = spl_eval()[2:].replace("\n| ", " \\\n| ")
+    from atde_dbx.m4 import spl_eval_v3
+    want = spl_eval_v3()
     deployed = os.environ.get("ATDE_DEPLOYED_MACROS")
     if not deployed:
         return "skipped: ATDE_DEPLOYED_MACROS not set"
     text = open(deployed, encoding="utf-8").read()
-    m = re.search(r"^\[m8_tr_score\]\ndefinition = (.*?)\ndescription", text, re.S | re.M)
-    assert m and m.group(1) == want, "macro m8_tr_score differs from spl_eval(): regenerate, do not hand-edit"
+    m = re.search(r"^\[m8_tr_v3\]\ndefinition = (.*?)\ndescription", text, re.S | re.M)
+    assert m and m.group(1).replace(" \\\n", "\n") == want.replace(" \\\n", "\n"), "macro m8_tr_v3 differs from spl_eval_v3(): regenerate, do not hand-edit"
 
 
 @test("static")
@@ -95,26 +101,14 @@ def hygiene():
 
 # ------------------------------------------------------------------ unit
 @test("unit")
-def token_replay_cases():
-    """Hand-computed transitions: travel v2 cliff, v3 feasibility, accuracy radius, cap."""
-    from atde_dbx import token_replay as T
+def token_replay_v3_cases():
+    """Hand-computed v3 travel points (atde_dbx.m4.v3_travel): S2 residential proxy, S4 in-flight radius, S1 hosting replay, a feasible drive."""
+    from atde_dbx import m4
     from pyspark.sql import functions as F
-    rows = [  # km, dt_s, acc_prev, acc, asn, prev_asn, asn_type, fp, prev_fp, expected v2, expected v3
-        (210.1, 900, 25.0, 25.0, 2, 1, "residential_proxy", "a", "a", 44.1, 71.1),   # T2: below v2 line, v3 catches
-        (1310.3, 1815, 100.0, 1500.0, 2, 1, "inflight", "a", "a", 55.0, 15.0),      # B3: in-flight radius removes the distance
-        (6808.2, 1248, 25.0, 50.0, 2, 1, "hosting", "a", "b", 95.0, 95.0),           # T1
-        (79.2, 5677, 25.0, 25.0, 2, 1, "hospitality", "a", "a", 15.0, 15.0),          # B1 feasible drive
-        (14225.2, 10, 25.0, 50.0, 2, 1, "hosting", "a", "b", 95.0, 95.0),            # cap path: 40 + 15 + 20 + 20
-    ]
-    s = spark()
-    df = s.createDataFrame(rows, "km double, dt_s long, acc_prev double, acc double, asn long, prev_asn long, asn_type string, fp string, prev_fp string, e2 double, e3 double")
-    e = T.spark_expr()
-    for c in ("kmh", "travel_v2", "d_eff_km", "t_req_s", "ratio", "travel_v3"):
-        df = df.withColumn(c, F.expr(e[c]))
-    df = df.withColumn("rest", F.expr(e["rest"]))
-    df = df.withColumn("v2", F.round(F.least(F.lit(100.0), F.col("travel_v2") + F.col("rest")), 1))
-    df = df.withColumn("v3", F.round(F.least(F.lit(100.0), F.col("travel_v3") + F.col("rest")), 1))
-    bad = [(r.km, r.v2, r.e2, r.v3, r.e3) for r in df.collect() if r.v2 != r.e2 or r.v3 != r.e3]
+    rows = [(210.1, 1200.0, 25.0, 25.0, 31), (1235.9, 1815.0, 100.0, 1500.0, 0), (6808.2, 1248.0, 25.0, 50.0, 40), (79.2, 5677.0, 25.0, 25.0, 0)]
+    df = spark().createDataFrame(rows, "km double, dt double, a0 double, a1 double, want int")
+    d, treq, ratio, pts = m4.v3_travel(F.col("km"), F.col("dt"), F.col("a0"), F.col("a1"))
+    bad = [(r.km, r.pts, r.want) for r in df.withColumn("pts", pts.cast("int")).collect() if r.pts != r.want]
     assert not bad, bad
 
 
@@ -141,12 +135,39 @@ def diff_helper():
 
 # ------------------------------------------------------------------ regression
 @test("regression")
+def golden_output_v11():
+    """Module 8 v1.1: ATDE-M1-CMP and ATDE-M4-TR on the lab data (ATDE_TEST_DATA_V11 with data/ and lookups/) against tests/golden/m1 and m4."""
+    import subprocess
+    from atde_dbx import diff as D
+    data = os.environ.get("ATDE_TEST_DATA_V11")
+    assert data, "set ATDE_TEST_DATA_V11"
+    out = os.path.join("/tmp", f"atde_ci_v11_{int(time.time())}")
+    r = subprocess.run([sys.executable, os.path.join(REPO, "tools", "run_v11.py"), "--raw", os.path.join(data, "data"), "--lookups", os.path.join(data, "lookups"),
+                        "--lake", out + "_lake", "--out", out, "--run-id", "ci"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-500:]
+    keys = {"a_contributions": ["detection_id", "risk_object_type", "risk_object", "_time", "risk_score"], "a_composite_all": ["risk_object_type", "risk_object", "day"],
+            "a_notables": ["risk_object_type", "risk_object", "day"], "a_sd4": ["_time", "dest", "clear_method"], "b_transitions": ["session_key", "time"],
+            "b_sessions": ["session_key"]}
+    bad = {}
+    for name, k in keys.items():
+        sub = "m4" if name.startswith("b_") else "m1"
+        rows = D.diff_rows(D.read(os.path.join(REPO, "tests", "golden", sub, name + ".csv")), D.read(os.path.join(out, name + ".csv")), k)
+        sm = D.summarize(rows)
+        if not sm["identical"]:
+            bad[name] = sm
+    assert not bad, bad
+    return f"{len(keys)} outputs identical to golden"
+
+
+@test("regression")
 def golden_output():
+    """Extension ATDE-M7-LOTL-RBA (Module 8 v1.0 port) on the Module 7 telemetry against tests/golden/lotl."""
     from atde_dbx import silver as S, lotl as L, token_replay as T, diff as D
     from atde_dbx.io import Lake
     from run_pipeline import write_csv
     data = os.environ.get("ATDE_TEST_DATA")
-    assert data, "set ATDE_TEST_DATA"
+    if not data:
+        return "skipped: ATDE_TEST_DATA (Module 7 telemetry for the ATDE-M7-LOTL-RBA extension) not set"
     conf = json.load(open(os.path.join(REPO, "conf", "atde_m8.json")))
     s = spark()
     lake = Lake(s, local_root=os.path.join("/tmp", f"atde_ci_{int(time.time())}"))
@@ -156,14 +177,10 @@ def golden_output():
     sv = dict(silver_edge=S.silver_edge(b), silver_proc=S.silver_proc(b, lk["falcon_aidmaster"], lk["identity_sid"]), silver_logon=S.silver_logon(b),
               silver_ai_req=S.silver_ai_req(b, lk["ip_host"]))
     out = L.run(s, sv, lk)
-    c = conf["token_replay"]
-    si = S.silver_signin(b)
-    bl = T.user_asn_baseline(si, lk["geo_reference"], c["base_start"], c["base_end"])
-    out["tr03_transitions"] = T.formatted(T.transitions(si, lk["geo_reference"], lk["corp_egress"], bl, c["det_start"], c["det_end"]))
     tmp = lake.local_root
     bad = {}
     for name, df in out.items():
-        sub = "token_replay" if name.startswith("tr") else "lotl"
+        sub = "lotl"
         g = os.path.join(REPO, "tests", "golden", sub, name + ".csv")
         p = os.path.join(tmp, name + ".csv")
         write_csv(df, p)

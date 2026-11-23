@@ -59,7 +59,10 @@
    "hosting",
    "residential_proxy",
    "commercial_vpn"
-  ]
+  ],
+  "m4_det_start": 1794614400,
+  "m4_det_end": 1795132800,
+  "m4_base_start": 1793404800
  },
  "job": {
   "interval_s": 3600,
@@ -75,6 +78,13 @@
  },
  "detection_ids": {
   "lotl": "ATDE-DET-0001",
-  "tr": "ATDE-DET-0004"
+  "tr": "ATDE-DET-0004",
+  "m1": "ATDE-M1-CMP",
+  "m4": "ATDE-M4-TR"
+ },
+ "m1": {
+  "base_start": 1790726400,
+  "detect_start": 1792540800,
+  "detect_end": 1793145600
  }
 }
