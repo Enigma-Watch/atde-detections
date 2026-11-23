@@ -1,0 +1,33 @@
+id: ATDE-DET-0004
+title: Token replay, continuous travel feasibility score (v3)
+version: 3.0.0
+status: candidate        # v3 replaces the Module 4 v2 score after review of this pull request
+owner: detection-engineering
+course_trace: [M4, M8]
+description: >
+  An IP change inside one Entra ID sessionId or Okta rootSessionId, after the Module 4 suppressions (corporate egress, mobile carrier churn,
+  return to a known network on the same browser), scored from ASN change, risky ASN, browser fingerprint change and a travel term. v3 makes the
+  travel term continuous: 40 * clamp(log10(minimum feasible travel time / observed time)), where the distance is reduced by both geolocation
+  accuracy radii and the minimum time is the faster of road (80 km/h) and air (800 km/h plus 2 h). Alert at >= 50.
+mitre_attack: [T1550.004, T1539]
+data_sources:
+  splunk: [atde:m8:entra:signin, atde:m8:okta:system]
+  delta: [silver_signin, gold_tr_user_asn_baseline]
+splunk:
+  macros: [m8_signins_det, m8_tr_score, m8_tr_transitions]
+  generated: {macro: m8_tr_score, from: "lib/atde_dbx/token_replay.py:spl_eval()", ci_check: tests/test_static.py}
+databricks:
+  notebooks: [notebooks/20_token_replay_score]
+  job_tasks: [token_replay_score, publish_risk_index]
+risk:
+  contributor: TR03
+  score: conf/atde_m8.json#token_replay.score
+results_on_lab_data:
+  v2: {alerts: 3, false_positives: 2, recall_pct: 33.33}
+  v3: {alerts: 3, false_positives: 1, recall_pct: 66.67}
+  acknowledged_false_negative: "T3 grace.ward: replay through a residential proxy in the victim's own ISP; control = token protection"
+  residual_false_positive: "B4 rahul.nair personal commercial VPN"
+tests:
+  unit: tests/test_token_replay_unit.py
+  golden: tests/golden/token_replay/
+placement: {tier: "Databricks (scoring) + Splunk RBA (alerting)", wave: 1}

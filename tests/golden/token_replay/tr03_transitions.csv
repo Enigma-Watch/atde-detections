@@ -1,0 +1,13 @@
+tr_id,time,idp,user,prev_ip,ip,prev_city,city,asn_type,km,dt_s,kmh,fp_change,suppressed_by,travel_v2,score_v2,d_eff_km,t_req_s,ratio,travel_v3,score_v3,alert_v2,alert_v3
+entra:5fd3c80d-f092-5fcb-ac81-05bf5bdfc2d8:20261122T012030Z,2026-11-22T01:20:30Z,entra,chloe.martin,203.0.113.85,198.51.100.168,Peoria,Peoria,mobile,0.0,2421,0.0,0,,0.0,15.0,0.0,0,0.00,0.0,15.0,0,0
+entra:a574fdff-b4bc-5be6-a84d-98227acd5cb9:20261122T013102Z,2026-11-22T01:31:02Z,entra,helen.park,203.0.113.18,192.0.2.23,Davenport,Amsterdam,hosting,6808.2,1248,19639.0,1,,40.0,95.0,6733.2,37499,30.05,40.0,95.0,1,1
+entra:5fd3c80d-f092-5fcb-ac81-05bf5bdfc2d8:20261122T015045Z,2026-11-22T01:50:45Z,entra,chloe.martin,198.51.100.168,203.0.113.230,Peoria,Denver,inflight,1310.3,1815,2598.9,0,,40.0,55.0,0.0,0,0.00,0.0,15.0,1,0
+entra:72cdd1b0-de9b-5633-ba2c-3de53c79232a:20261122T015500Z,2026-11-22T01:55:00Z,entra,tyler.ross,198.51.100.133,198.51.100.150,Moline,Chicago,mobile,243.1,5400,162.1,0,mobile_churn,0.0,0.0,43.1,1940,0.36,0.0,0.0,0,0
+okta:102d4ac44cd64bcf9c31ee456:20261122T022000Z,2026-11-22T02:20:00Z,okta,olivia.brooks,203.0.113.79,192.0.2.140,Peoria,Chicago,residential_proxy,210.1,900,840.4,0,,9.1,44.1,160.1,7204,8.00,36.1,71.1,0,1
+entra:72cdd1b0-de9b-5633-ba2c-3de53c79232a:20261122T031000Z,2026-11-22T03:10:00Z,entra,tyler.ross,198.51.100.150,198.51.100.180,Chicago,Des Moines,mobile,498.4,4500,398.7,0,mobile_churn,0.0,0.0,298.4,8543,1.90,11.1,11.1,0,0
+entra:ecbf5dc0-8319-56c2-964e-b6050743599f:20261122T033541Z,2026-11-22T03:35:41Z,entra,grace.ward,203.0.113.24,203.0.113.41,Davenport,Davenport,residential,0.0,2129,0.0,0,egress_return,0.0,0.0,0.0,0,0.00,0.0,0.0,0,0
+entra:f9b4c834-9fbe-53cb-83e5-2ad0567d8d8e:20261122T041205Z,2026-11-22T04:12:05Z,entra,rahul.nair,203.0.113.149,192.0.2.200,Pune,Dallas,commercial_vpn,14225.2,705,72639.3,0,,40.0,75.0,14150.2,70876,100.53,40.0,75.0,1,1
+entra:bcac9aa9-38cb-5922-8606-36745c709fad:20261122T044730Z,2026-11-22T04:47:30Z,entra,priyanka.das,203.0.113.152,198.51.100.50,Pune,Pune,corporate,0.0,1050,0.0,0,corp_egress,0.0,15.0,0.0,0,0.00,0.0,15.0,0,0
+entra:bcac9aa9-38cb-5922-8606-36745c709fad:20261122T053000Z,2026-11-22T05:30:00Z,entra,priyanka.das,198.51.100.50,203.0.113.152,Pune,Pune,residential,0.0,2550,0.0,0,egress_return,0.0,15.0,0.0,0,0.00,0.0,15.0,0,0
+entra:8db92be1-aca2-57e2-8b4a-6bef40b7ec9d:20261122T062015Z,2026-11-22T06:20:15Z,entra,sara.lindqvist,203.0.113.195,192.0.2.60,Heidelberg,Amsterdam,hosting,422.8,1215,1252.7,0,corp_egress,20.1,55.1,347.8,8765,7.21,34.3,69.3,0,0
+entra:908405c5-d8ba-5736-ae7f-f227de9818ee:20261122T064010Z,2026-11-22T06:40:10Z,entra,lucas.meyer,203.0.113.201,198.51.100.203,Heidelberg,Frankfurt,hospitality,79.2,5677,50.2,0,,0.0,15.0,29.2,1314,0.23,0.0,15.0,0,0
