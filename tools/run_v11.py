@@ -57,8 +57,8 @@ def main():
     if "b" in a.parts and not a.variant:
         t0 = time.time()
         lk = m4.lookups(spark, a.lookups)
-        files = [(os.path.join(a.raw, "m4_entra_signin.json"), "atde:m8:entra:signin"), (os.path.join(a.raw, "m4_okta_system_log.json"), "atde:m8:okta:system"),
-                 (os.path.join(a.raw, "m8_stress_entra_signin.json"), "atde:m8:entra:signin")]
+        files = [(os.path.join(a.raw, "m4_entra_signin.ndjson"), "atde:m8:entra:signin"), (os.path.join(a.raw, "m4_okta_system_log.ndjson"), "atde:m8:okta:system"),
+                 (os.path.join(a.raw, "m8_stress_entra_signin.ndjson"), "atde:m8:entra:signin")]
         lake.write(m4.land(spark, files), "bronze_m4")
         lake.write(m4.silver(lake.read("bronze_m4"), lk), "silver_m4")
         sv = lake.read("silver_m4")

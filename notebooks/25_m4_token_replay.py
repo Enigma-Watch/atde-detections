@@ -14,8 +14,8 @@ from pyspark.sql import functions as F  # noqa: E402
 from atde_dbx import m4  # noqa: E402
 c = CONF["token_replay"]
 lk = m4.lookups(spark, LOOKUPS)
-files = [(os.path.join(RAW, "m4_entra_signin.json"), "atde:m8:entra:signin"), (os.path.join(RAW, "m4_okta_system_log.json"), "atde:m8:okta:system"),
-         (os.path.join(RAW, "m8_stress_entra_signin.json"), "atde:m8:entra:signin")]
+files = [(os.path.join(RAW, "m4_entra_signin.ndjson"), "atde:m8:entra:signin"), (os.path.join(RAW, "m4_okta_system_log.ndjson"), "atde:m8:okta:system"),
+         (os.path.join(RAW, "m8_stress_entra_signin.ndjson"), "atde:m8:entra:signin")]
 lake.write(m4.land(spark, files), "bronze_m4")
 lake.write(m4.silver(lake.read("bronze_m4"), lk), "silver_m4")
 sv = lake.read("silver_m4")
