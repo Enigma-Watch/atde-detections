@@ -1,0 +1,266 @@
+{
+ "seed": 20261124,
+ "lake_start": 1787558400,
+ "lake_end": 1795420800,
+ "splunk_start": 1794816000,
+ "det_start": 1795334400,
+ "day": 86400,
+ "beacon": {
+  "window_start": 1794816000,
+  "window_end": 1795420800,
+  "min_requests": 20,
+  "reg_tol": 0.1,
+  "k": 6,
+  "seed": 7,
+  "max_iter": 40,
+  "large_cluster": 0.05,
+  "if_trees": 200,
+  "if_seed": 7,
+  "if_sample": 256,
+  "robust_z": 3.5,
+  "rare_hosts": 3
+ },
+ "features_beacon": [
+  "iv_cv",
+  "regularity",
+  "bytes_cv",
+  "hour_entropy",
+  "label_entropy",
+  "log_req"
+ ],
+ "sanctioned": [
+  "vaultcloud-backup.example",
+  "defs.shieldav.example",
+  "update.officesuite.example",
+  "ntp-sync.example",
+  "telemetry.osvendor.example",
+  "mdm.deviceplane.example",
+  "status.vpnclient.example",
+  "license.cadtools.example"
+ ],
+ "dga": {
+  "host": "srv-app-02",
+  "per_day": 47,
+  "start": 1794211200,
+  "days": 14,
+  "tld": ".example",
+  "k": 4,
+  "seed": 11,
+  "min_len": 6
+ },
+ "features_dga": [
+  "len",
+  "entropy",
+  "digit_ratio",
+  "vowel_ratio",
+  "max_consonant_run",
+  "nx"
+ ],
+ "peer": {
+  "k_min": 4,
+  "k_max": 10,
+  "seed": 5,
+  "min_cmds": 30,
+  "window_days": 30
+ },
+ "cmd_families": [
+  "ad_admin",
+  "server_mgmt",
+  "patching",
+  "backup",
+  "sql_admin",
+  "helpdesk_reset",
+  "endpoint_repair",
+  "software_install",
+  "dev_build",
+  "dev_git",
+  "office_user",
+  "scheduled_task",
+  "sccm_ops",
+  "export_job"
+ ],
+ "cmd_rx": [
+  [
+   "sccm_ops",
+   "ccmexec\\.exe|\\\\ccm\\\\systemtemp"
+  ],
+  [
+   "export_job",
+   "bcp\\.exe|legacy_export"
+  ],
+  [
+   "sql_admin",
+   "sqlcmd\\.exe"
+  ],
+  [
+   "backup",
+   "wbadmin|get-wbjob|robocopy"
+  ],
+  [
+   "helpdesk_reset",
+   "unlock-adaccount|set-adaccountpassword|net\\.exe user"
+  ],
+  [
+   "ad_admin",
+   "get-aduser|dsquery|get-adgroupmember|repadmin"
+  ],
+  [
+   "patching",
+   "wusa\\.exe|get-hotfix|usoclient"
+  ],
+  [
+   "server_mgmt",
+   "get-service|sc\\.exe|restart-service|eventvwr|servermanager"
+  ],
+  [
+   "endpoint_repair",
+   "gpupdate|sfc\\.exe|ipconfig|msiexec\\.exe /fa"
+  ],
+  [
+   "software_install",
+   "msiexec\\.exe /i|winget"
+  ],
+  [
+   "dev_build",
+   "dotnet\\.exe|msbuild|npm\\.cmd"
+  ],
+  [
+   "dev_git",
+   "git\\.exe"
+  ],
+  [
+   "office_user",
+   "excel\\.exe|outlook\\.exe|winword\\.exe"
+  ],
+  [
+   "scheduled_task",
+   "schtasks"
+  ]
+ ],
+ "triage": {
+  "train_days": 60,
+  "valid_days": 15,
+  "recall_target": 0.9,
+  "seed": 42,
+  "gbt_iter": 60,
+  "gbt_depth": 4,
+  "lr_reg": 0.01,
+  "lr_iter": 100,
+  "hist_alerts": 4000,
+  "tp_rate": 0.035,
+  "max_gap": 0.05
+ },
+ "features_triage": [
+  "risk_score",
+  "entity_alerts_30d",
+  "families_7d",
+  "asset_tier",
+  "priv_user",
+  "off_hours",
+  "risky_asn",
+  "edr_corroborated",
+  "artifact_prevalence_log",
+  "first_on_entity",
+  "fam_m1",
+  "fam_m3",
+  "fam_m4",
+  "fam_m5"
+ ],
+ "split_train_end": 1792742400,
+ "split_valid_end": 1794038400,
+ "publish": {
+  "index": "atde_m9_risk",
+  "sourcetype": "atde:m9:dbx:risk",
+  "source": "databricks:atde_m9_ml",
+  "detection_id": "ATDE-M9-ML"
+ },
+ "notable_day": 100,
+ "campaign": {
+  "min_total": 150,
+  "min_rules": 4,
+  "min_sources": 3
+ },
+ "sweep_rules": [
+  [
+   "M1-SD1",
+   "edr",
+   20,
+   "Module 1 SD1 encoded PowerShell",
+   "T1059.001"
+  ],
+  [
+   "M1-SD2",
+   "edr",
+   40,
+   "Module 1 SD2 WMIC remote process creation",
+   "T1047"
+  ],
+  [
+   "M2-AK-DISC",
+   "edr",
+   15,
+   "Module 2 Akira discovery (nltest, AdFind, net group)",
+   "T1482"
+  ],
+  [
+   "M2-AK-RMM",
+   "edr",
+   25,
+   "Module 2 Akira remote access tool (AnyDesk)",
+   "T1219"
+  ],
+  [
+   "M2-AK-EXFIL",
+   "edr",
+   25,
+   "Module 2 Akira exfiltration tool (rclone, WinSCP)",
+   "T1567.002"
+  ],
+  [
+   "M3-RISKY-LOGON",
+   "auth",
+   20,
+   "Module 3 sign-in from a risky ASN (device logon view)",
+   "T1078"
+  ],
+  [
+   "M9-BCN-DAY",
+   "proxy",
+   5,
+   "Module 9 rare periodic destination (daily)",
+   "T1071.001"
+  ],
+  [
+   "M9-DNS-NEW",
+   "dns",
+   15,
+   "Module 9 first-seen rare domain",
+   "T1568"
+  ]
+ ],
+ "bcn_day": {
+  "min_requests": 20,
+  "max_hosts": 2
+ },
+ "dns_new": {
+  "max_hosts": 1,
+  "min_label_len": 8
+ },
+ "identity_windows_h": [
+  24,
+  72,
+  2184
+ ],
+ "region_offset_h": {
+  "US": -6.0,
+  "IN": 5.5,
+  "DE": 1.0
+ },
+ "sweep_rx": {
+  "M1-SD1": "(?i)(-enc|-encodedcommand)\\s",
+  "M1-SD2": "(?i)wmic(\\.exe)?\\s+/node:\\S+\\s+process\\s+call\\s+create",
+  "M2-AK-DISC": "(?i)(nltest(\\.exe)?\\s+.*(/domain_trusts|/dclist)|adfind(\\.exe)?\\s|net(\\.exe)?\\s+(group|localgroup)\\s+.*domain admins)",
+  "M2-AK-RMM": "(?i)(anydesk|screenconnect|atera)\\S*\\s+.*--install",
+  "M2-AK-EXFIL": "(?i)(rclone(\\.exe)?\\s+(copy|sync)|winscp\\.com\\s)"
+ }
+}
