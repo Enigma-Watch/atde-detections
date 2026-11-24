@@ -28,21 +28,24 @@ def jdump(obj, path):
         f.write("\n")
 
 
-def main():
+def main(argv=None):
+    """argv: the command-line list; notebooks pass it explicitly (Databricks: Unity Catalog <catalog>.<schema>, Volumes paths)."""
     ap = argparse.ArgumentParser()
     for a in ("raw", "lookups", "lake", "out"):
         ap.add_argument("--" + a, required=True)
     ap.add_argument("--run-id", default="r1")
     ap.add_argument("--tasks", default=",".join(TASKS))
     ap.add_argument("--mlflow", default=None)
-    a = ap.parse_args()
+    ap.add_argument("--catalog", default="atde_lab")
+    ap.add_argument("--schema", default="atde_m9")
+    a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     from pyspark.sql import functions as F
     from atde_dbx import m9, publish as P
     from atde_dbx.io import Lake
     spark = spark_session()
     spark.sparkContext.setLogLevel("ERROR")
-    lake = Lake(spark, schema="atde_m9", local_root=a.lake)
+    lake = Lake(spark, catalog=a.catalog, schema=a.schema, local_root=a.lake)
     C = m9.CONF
     tasks = a.tasks.split(",")
     log, summary = [], {}
@@ -210,6 +213,7 @@ def main():
     summary["seconds"] = round(time.time() - T0, 1)
     jdump(summary, os.path.join(a.out, "run_summary.json"))
     jdump(log, os.path.join(a.out, "run_log.json"))
+    return summary
 
 
 if __name__ == "__main__":

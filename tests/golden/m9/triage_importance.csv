@@ -1,0 +1,15 @@
+feature,gbt_importance,lr_coef,lr_std_importance
+risk_score,0.2393,0.0362,0.9258
+entity_alerts_30d,0.1358,-0.0078,0.3369
+families_7d,0.0116,-0.0012,0.0005
+asset_tier,0.0151,0.2041,0.1268
+priv_user,0.0177,1.03,0.374
+off_hours,0.0323,0.3769,0.1884
+risky_asn,0.0121,1.4342,0.2822
+edr_corroborated,0.0505,1.2151,0.4494
+artifact_prevalence_log,0.4577,-2.6069,1.2215
+first_on_entity,0.0,-0.5443,0.1279
+fam_m1,0.0182,1.049,0.5098
+fam_m3,0.0,-0.1242,0.0481
+fam_m4,0.0089,-0.325,0.1465
+fam_m5,0.0006,-1.2791,0.4567

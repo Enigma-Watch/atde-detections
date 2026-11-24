@@ -1,0 +1,13 @@
+id: ATDE-M9-PEER
+title: Cluster-derived peer groups against the Module 1 lookup
+version: 1.0.0
+status: candidate
+owner: detection-engineering
+course_trace: [M1, M2, M3, M4, M5, M9]
+description: >
+  Command-family shares per persona (14 families, last 30 days), KMeans with k by silhouette (4 to 10), adjusted Rand index against atde_m1_peer_groups; disagreements are reviewed, not alerted.
+mitre_attack: []
+data_sources: {delta: [silver_proxy, silver_dns, silver_process, silver_logon, gold_triage_features]}
+databricks: {library: lib/atde_dbx/m9.py, runner: tools/run_m9.py, notebooks: ["notebooks/43_peer_groups"], workflow: workflows/atde_m9_job.json}
+splunk: {app: atde_m9_lab, index: atde_m9_risk, sourcetype: "atde:m9:dbx:risk"}
+tests: {golden: tests/golden/m9/peer_groups.csv, ci: tests/run_ci_m9.py}

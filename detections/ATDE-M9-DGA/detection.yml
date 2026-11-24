@@ -1,0 +1,13 @@
+id: ATDE-M9-DGA
+title: DGA names by name-shape clustering
+version: 1.0.0
+status: candidate
+owner: detection-engineering
+course_trace: [M1, M2, M3, M4, M5, M9]
+description: >
+  Longest label of six or more characters; length, entropy, digit and vowel ratio, longest consonant run, NXDOMAIN share; KMeans k=4; a cluster whose centroid NXDOMAIN share is at least 0.5 is DGA.
+mitre_attack: ["T1568.002"]
+data_sources: {delta: [silver_proxy, silver_dns, silver_process, silver_logon, gold_triage_features]}
+databricks: {library: lib/atde_dbx/m9.py, runner: tools/run_m9.py, notebooks: ["notebooks/42_dga_clusters"], workflow: workflows/atde_m9_job.json}
+splunk: {app: atde_m9_lab, index: atde_m9_risk, sourcetype: "atde:m9:dbx:risk"}
+tests: {golden: tests/golden/m9/dga_clusters.csv, ci: tests/run_ci_m9.py}

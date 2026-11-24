@@ -1,0 +1,5 @@
+class_weight,gap,model,test_alerts,test_auc_pr,test_auc_roc,test_baseline_accuracy,test_caught,test_precision,test_queue,test_queue_share,test_recall,test_tp,threshold,train_auc_roc_weak,valid_alerts,valid_auc_pr,valid_auc_roc,valid_auc_roc_weak,valid_baseline_accuracy,valid_caught,valid_precision,valid_queue,valid_queue_share,valid_recall,valid_tp
+1.0,0.0218,lr,847,0.8434,0.9706,0.9398,48,0.3902,123,0.1452,0.9412,51,0.075,0.943,835,0.5096,0.9401,0.9212,0.9641,28,0.1353,207,0.2479,0.9333,30
+21.1707,0.0178,lr_weighted,847,0.8022,0.9624,0.9398,47,0.5,94,0.111,0.9216,51,0.543342,0.9503,835,0.5068,0.9476,0.9325,0.9641,28,0.1458,192,0.2299,0.9333,30
+1.0,0.0784,gbt,847,0.2581,0.8763,0.9398,49,0.1639,299,0.353,0.9608,51,0.022778,0.9905,835,0.629,0.927,0.9121,0.9641,28,0.1085,258,0.309,0.9333,30
+21.1707,0.0607,gbt_weighted,847,0.2694,0.8673,0.9398,46,0.2408,191,0.2255,0.902,51,0.13072,0.9983,835,0.5519,0.9524,0.9376,0.9641,28,0.1918,146,0.1749,0.9333,30

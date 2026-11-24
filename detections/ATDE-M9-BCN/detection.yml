@@ -1,0 +1,13 @@
+id: ATDE-M9-BCN
+title: Beacon outliers on proxy features (three unsupervised methods)
+version: 1.0.0
+status: candidate
+owner: detection-engineering
+course_trace: [M1, M2, M3, M4, M5, M9]
+description: >
+  Pairs (host, destination) with 20 or more requests in 7 days; features interval CV, regularity, byte CV, hour entropy, label entropy, log request count. Flag: robust z >= 3.5 of each method's score. Tuned: drop sanctioned destinations and keep destinations seen on at most 3 hosts. Published when two or more tuned methods agree (40 points).
+mitre_attack: ["T1071.001", "T1573"]
+data_sources: {delta: [silver_proxy, silver_dns, silver_process, silver_logon, gold_triage_features]}
+databricks: {library: lib/atde_dbx/m9.py, runner: tools/run_m9.py, notebooks: ["notebooks/41_beacon_outliers"], workflow: workflows/atde_m9_job.json}
+splunk: {app: atde_m9_lab, index: atde_m9_risk, sourcetype: "atde:m9:dbx:risk"}
+tests: {golden: tests/golden/m9/beacon_eval.csv, ci: tests/run_ci_m9.py}

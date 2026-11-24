@@ -1,0 +1,13 @@
+id: ATDE-M9-SWEEP
+title: 91-day multi-source sweep (Modules 1, 2, 3 and 9 rules)
+version: 1.0.0
+status: candidate
+owner: detection-engineering
+course_trace: [M1, M2, M3, M4, M5, M9]
+description: >
+  Eight rules, one contribution per host, rule and UTC day; campaign = total >= 150, 4 or more rules and 3 or more telemetry sources over the window; published as a 100-point risk event.
+mitre_attack: ["T1059.001", "T1047", "T1482", "T1219", "T1567.002", "T1078", "T1071.001", "T1568"]
+data_sources: {delta: [silver_proxy, silver_dns, silver_process, silver_logon, gold_triage_features]}
+databricks: {library: lib/atde_dbx/m9.py, runner: tools/run_m9.py, notebooks: ["notebooks/47_sweep_identity", "notebooks/49_publish_m9"], workflow: workflows/atde_m9_job.json}
+splunk: {app: atde_m9_lab, index: atde_m9_risk, sourcetype: "atde:m9:dbx:risk"}
+tests: {golden: tests/golden/m9/sweep_entities_lake.csv, ci: tests/run_ci_m9.py}

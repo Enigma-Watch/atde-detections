@@ -1,0 +1,13 @@
+id: ATDE-M9-TRIAGE
+title: Triage score for Module 1, 3, 4 and 5 alerts
+version: 1.0.0
+status: candidate
+owner: detection-engineering
+course_trace: [M1, M2, M3, M4, M5, M9]
+description: >
+  Logistic regression and gradient-boosted trees, with and without class weights, trained on analyst dispositions (60 days), validated on 15, tested on 16; production = best validation AUC-PR among models whose train-to-validation AUC gap is at most 0.05; threshold at 90 percent validation recall; risk_score = round(100 x probability).
+mitre_attack: []
+data_sources: {delta: [silver_proxy, silver_dns, silver_process, silver_logon, gold_triage_features]}
+databricks: {library: lib/atde_dbx/m9.py, runner: tools/run_m9.py, notebooks: ["notebooks/45_triage_model"], workflow: workflows/atde_m9_job.json}
+splunk: {app: atde_m9_lab, index: atde_m9_risk, sourcetype: "atde:m9:dbx:risk"}
+tests: {golden: tests/golden/m9/triage_models.csv, ci: tests/run_ci_m9.py}

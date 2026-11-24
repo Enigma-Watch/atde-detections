@@ -1,0 +1,7 @@
+flagged,flagged_labelled,malicious_scored,method,mode,precision,recall,tp,unlabelled
+21,14,4,km,untuned,0.2857,1.0,4,7
+5,4,4,km,tuned,0.75,0.75,3,1
+9,5,4,bkm,untuned,0.6,0.75,3,4
+4,3,4,bkm,tuned,0.6667,0.5,2,1
+9,6,4,if,untuned,0.6667,1.0,4,3
+5,4,4,if,tuned,0.75,0.75,3,1

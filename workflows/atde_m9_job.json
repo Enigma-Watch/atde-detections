@@ -1,0 +1,173 @@
+{
+ "name": "atde-m9-ml-detection",
+ "description": "ATDE Module 9: beacon outliers, DGA clusters, cluster-derived peer groups (Part A), triage model (Part B), 91-day multi-source sweep, Module 3 identity re-run and publication to the Splunk risk index (Part C). Jobs API job settings.",
+ "tags": {
+  "course": "ATDE",
+  "module": "9",
+  "owner": "detection-engineering"
+ },
+ "git_source": {
+  "git_url": "https://github.example/atde/atde-detections.git",
+  "git_provider": "gitHub",
+  "git_branch": "main"
+ },
+ "schedule": {
+  "quartz_cron_expression": "0 15 6 * * ?",
+  "timezone_id": "UTC",
+  "pause_status": "PAUSED"
+ },
+ "max_concurrent_runs": 1,
+ "timeout_seconds": 7200,
+ "parameters": [
+  {
+   "name": "catalog",
+   "default": "atde_lab"
+  },
+  {
+   "name": "schema",
+   "default": "atde_m9"
+  },
+  {
+   "name": "raw_path",
+   "default": "/Volumes/atde_lab/atde_m9/landing/raw"
+  },
+  {
+   "name": "lookup_path",
+   "default": "/Volumes/atde_lab/atde_m9/landing/lookups"
+  },
+  {
+   "name": "export_path",
+   "default": "/Volumes/atde_lab/atde_m9/landing/splunk_exports"
+  },
+  {
+   "name": "run_id",
+   "default": "{{job.run_id}}"
+  },
+  {
+   "name": "mlflow_dir",
+   "default": ""
+  }
+ ],
+ "job_clusters": [
+  {
+   "job_cluster_key": "atde_m9_cluster",
+   "new_cluster": {
+    "spark_version": "15.4.x-scala2.12",
+    "node_type_id": "<node type for your cloud>",
+    "num_workers": 1,
+    "data_security_mode": "SINGLE_USER",
+    "spark_conf": {
+     "spark.sql.session.timeZone": "UTC"
+    }
+   }
+  }
+ ],
+ "tasks": [
+  {
+   "task_key": "land",
+   "job_cluster_key": "atde_m9_cluster",
+   "notebook_task": {
+    "notebook_path": "notebooks/40_land_m9",
+    "source": "GIT"
+   }
+  },
+  {
+   "task_key": "beacon",
+   "job_cluster_key": "atde_m9_cluster",
+   "notebook_task": {
+    "notebook_path": "notebooks/41_beacon_outliers",
+    "source": "GIT"
+   },
+   "depends_on": [
+    {
+     "task_key": "land"
+    }
+   ],
+   "libraries": [
+    {
+     "pypi": {
+      "package": "scikit-learn==1.9.1"
+     }
+    }
+   ]
+  },
+  {
+   "task_key": "dga",
+   "job_cluster_key": "atde_m9_cluster",
+   "notebook_task": {
+    "notebook_path": "notebooks/42_dga_clusters",
+    "source": "GIT"
+   },
+   "depends_on": [
+    {
+     "task_key": "land"
+    }
+   ]
+  },
+  {
+   "task_key": "peer",
+   "job_cluster_key": "atde_m9_cluster",
+   "notebook_task": {
+    "notebook_path": "notebooks/43_peer_groups",
+    "source": "GIT"
+   },
+   "depends_on": [
+    {
+     "task_key": "land"
+    }
+   ]
+  },
+  {
+   "task_key": "triage",
+   "job_cluster_key": "atde_m9_cluster",
+   "notebook_task": {
+    "notebook_path": "notebooks/45_triage_model",
+    "source": "GIT"
+   },
+   "depends_on": [
+    {
+     "task_key": "land"
+    }
+   ],
+   "libraries": [
+    {
+     "pypi": {
+      "package": "scikit-learn==1.9.1"
+     }
+    }
+   ]
+  },
+  {
+   "task_key": "sweep",
+   "job_cluster_key": "atde_m9_cluster",
+   "notebook_task": {
+    "notebook_path": "notebooks/47_sweep_identity",
+    "source": "GIT"
+   },
+   "depends_on": [
+    {
+     "task_key": "land"
+    }
+   ]
+  },
+  {
+   "task_key": "publish",
+   "job_cluster_key": "atde_m9_cluster",
+   "notebook_task": {
+    "notebook_path": "notebooks/49_publish_m9",
+    "source": "GIT"
+   },
+   "depends_on": [
+    {
+     "task_key": "beacon"
+    },
+    {
+     "task_key": "triage"
+    },
+    {
+     "task_key": "sweep"
+    }
+   ]
+  }
+ ]
+}

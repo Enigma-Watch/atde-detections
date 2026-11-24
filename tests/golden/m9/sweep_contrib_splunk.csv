@@ -1,0 +1,104 @@
+host,day,time,rule,source,points,evidence
+srv-app-01,2026-11-16,2026-11-16T08:04:09Z,M9-BCN-DAY,proxy,5,api-statuscheck.example 192 requests hosts=1
+srv-app-01,2026-11-17,2026-11-17T00:04:40Z,M9-BCN-DAY,proxy,5,api-statuscheck.example 289 requests hosts=1
+srv-app-01,2026-11-17,2026-11-17T00:04:40Z,M9-DNS-NEW,dns,15,api-statuscheck.example
+srv-app-01,2026-11-18,2026-11-18T00:03:18Z,M9-BCN-DAY,proxy,5,api-statuscheck.example 284 requests hosts=1
+srv-app-01,2026-11-19,2026-11-19T00:03:37Z,M9-BCN-DAY,proxy,5,api-statuscheck.example 289 requests hosts=1
+srv-app-01,2026-11-20,2026-11-20T00:05:31Z,M9-BCN-DAY,proxy,5,api-statuscheck.example 288 requests hosts=1
+srv-app-01,2026-11-21,2026-11-21T00:03:35Z,M9-BCN-DAY,proxy,5,api-statuscheck.example 287 requests hosts=1
+srv-app-01,2026-11-22,2026-11-22T00:01:16Z,M9-BCN-DAY,proxy,5,api-statuscheck.example 288 requests hosts=1
+srv-app-01,2026-11-23,2026-11-23T00:00:17Z,M9-BCN-DAY,proxy,5,api-statuscheck.example 96 requests hosts=1
+srv-bkp-01,2026-11-16,2026-11-16T08:04:57Z,M9-BCN-DAY,proxy,5,vaultcloud-backup.example 96 requests hosts=1
+srv-bkp-01,2026-11-17,2026-11-17T00:04:51Z,M9-BCN-DAY,proxy,5,vaultcloud-backup.example 144 requests hosts=1
+srv-bkp-01,2026-11-17,2026-11-17T00:04:51Z,M9-DNS-NEW,dns,15,vaultcloud-backup.example
+srv-bkp-01,2026-11-18,2026-11-18T00:07:20Z,M9-BCN-DAY,proxy,5,vaultcloud-backup.example 144 requests hosts=1
+srv-bkp-01,2026-11-19,2026-11-19T00:02:25Z,M9-BCN-DAY,proxy,5,vaultcloud-backup.example 145 requests hosts=1
+srv-bkp-01,2026-11-20,2026-11-20T00:09:54Z,M9-BCN-DAY,proxy,5,vaultcloud-backup.example 144 requests hosts=1
+srv-bkp-01,2026-11-21,2026-11-21T00:09:38Z,M9-BCN-DAY,proxy,5,vaultcloud-backup.example 144 requests hosts=1
+srv-bkp-01,2026-11-22,2026-11-22T00:07:06Z,M9-BCN-DAY,proxy,5,vaultcloud-backup.example 144 requests hosts=1
+srv-bkp-01,2026-11-23,2026-11-23T00:03:39Z,M9-BCN-DAY,proxy,5,vaultcloud-backup.example 48 requests hosts=1
+srv-dc-01,2026-11-20,2026-11-20T01:20:12Z,M2-AK-DISC,edr,15,nltest.exe /dclist:corp.atde.lab
+wks-as-0520,2026-11-17,2026-11-17T21:26:40Z,M9-DNS-NEW,dns,15,www.norselel-news.example
+wks-de-3002,2026-11-20,2026-11-20T11:43:46Z,M9-DNS-NEW,dns,15,www.corselxanzel.example
+wks-de-3004,2026-11-16,2026-11-16T12:36:06Z,M9-DNS-NEW,dns,15,www.corxanxanver-hub.example
+wks-de-3005,2026-11-20,2026-11-20T08:26:21Z,M9-DNS-NEW,dns,15,www.elholhol-shop.example
+wks-de-3006,2026-11-16,2026-11-16T13:39:37Z,M9-DNS-NEW,dns,15,www.eltorkellum-news.example
+wks-de-3008,2026-11-16,2026-11-16T13:29:28Z,M9-DNS-NEW,dns,15,www.wenjunberzel-shop.example
+wks-de-3008,2026-11-19,2026-11-19T15:02:01Z,M9-DNS-NEW,dns,15,www.verholdan.example
+wks-de-3009,2026-11-17,2026-11-17T12:45:04Z,M9-DNS-NEW,dns,15,www.garkelzelira-shop.example
+wks-de-3009,2026-11-18,2026-11-18T15:04:28Z,M9-DNS-NEW,dns,15,www.lumira-hub.example
+wks-de-3009,2026-11-23,2026-11-23T07:26:35Z,M9-DNS-NEW,dns,15,www.corcorquinul-blog.example
+wks-de-3010,2026-11-16,2026-11-16T14:14:12Z,M9-DNS-NEW,dns,15,www.elberxan-hub.example
+wks-de-3011,2026-11-16,2026-11-16T15:30:09Z,M9-DNS-NEW,dns,15,www.elirayordan-blog.example
+wks-de-3011,2026-11-17,2026-11-17T08:48:39Z,M9-DNS-NEW,dns,15,www.ostzelmarmar.example
+wks-de-3011,2026-11-20,2026-11-20T14:46:19Z,M9-DNS-NEW,dns,15,www.praselholul-hub.example
+wks-de-3012,2026-11-16,2026-11-16T15:24:48Z,M9-DNS-NEW,dns,15,www.corberxanber.example
+wks-de-3014,2026-11-18,2026-11-18T07:45:38Z,M9-DNS-NEW,dns,15,www.wenholgar-blog.example
+wks-de-3014,2026-11-19,2026-11-19T11:00:03Z,M9-DNS-NEW,dns,15,www.tornorcor.example
+wks-de-3016,2026-11-20,2026-11-20T12:28:47Z,M9-DNS-NEW,dns,15,www.danlumhol.example
+wks-de-3020,2026-11-18,2026-11-18T09:30:18Z,M9-DNS-NEW,dns,15,www.lummarlum-blog.example
+wks-de-3020,2026-11-20,2026-11-20T10:23:21Z,M9-DNS-NEW,dns,15,www.marlumkel-shop.example
+wks-de-3021,2026-11-23,2026-11-23T07:19:18Z,M9-DNS-NEW,dns,15,www.irairael-news.example
+wks-de-3023,2026-11-23,2026-11-23T07:28:25Z,M9-DNS-NEW,dns,15,www.berwen-shop.example
+wks-dw-0207,2026-11-18,2026-11-18T20:17:07Z,M9-DNS-NEW,dns,15,www.zelkelquin-blog.example
+wks-ew-0766,2026-11-16,2026-11-16T22:50:14Z,M9-DNS-NEW,dns,15,www.yorgarros-shop.example
+wks-ew-0766,2026-11-18,2026-11-18T20:10:28Z,M9-DNS-NEW,dns,15,www.xanuljun.example
+wks-in-2001,2026-11-19,2026-11-19T02:32:25Z,M9-DNS-NEW,dns,15,www.marxanros-news.example
+wks-in-2008,2026-11-19,2026-11-19T04:48:19Z,M9-DNS-NEW,dns,15,www.quinulquin.example
+wks-in-2008,2026-11-20,2026-11-20T10:29:25Z,M9-DNS-NEW,dns,15,www.holros-shop.example
+wks-in-2010,2026-11-18,2026-11-18T02:43:40Z,M9-DNS-NEW,dns,15,www.ostxan-blog.example
+wks-in-2011,2026-11-17,2026-11-17T03:13:25Z,M9-BCN-DAY,proxy,5,update-cdn-assets.example 20 requests hosts=1
+wks-in-2011,2026-11-17,2026-11-17T03:13:25Z,M9-DNS-NEW,dns,15,update-cdn-assets.example
+wks-in-2011,2026-11-19,2026-11-19T03:17:08Z,M9-BCN-DAY,proxy,5,update-cdn-assets.example 20 requests hosts=1
+wks-in-2012,2026-11-16,2026-11-16T10:57:18Z,M9-DNS-NEW,dns,15,www.rosgaryor-blog.example
+wks-in-2017,2026-11-16,2026-11-16T09:21:07Z,M9-DNS-NEW,dns,15,www.danlumel-shop.example
+wks-in-2017,2026-11-18,2026-11-18T08:56:53Z,M9-DNS-NEW,dns,15,www.verxanyoryor.example
+wks-in-2018,2026-11-18,2026-11-18T07:47:42Z,M9-DNS-NEW,dns,15,www.finselxanwen.example
+wks-in-2021,2026-11-19,2026-11-19T03:32:34Z,M9-DNS-NEW,dns,15,www.alyorzel-shop.example
+wks-in-2021,2026-11-23,2026-11-23T07:23:24Z,M9-DNS-NEW,dns,15,www.ostzelkelmar-blog.example
+wks-lm-0788,2026-11-20,2026-11-20T07:27:31Z,M9-DNS-NEW,dns,15,www.elaldan-blog.example
+wks-mh-0142,2026-11-20,2026-11-20T17:35:37Z,M9-DNS-NEW,dns,15,www.junultor-shop.example
+wks-rn-0744,2026-11-17,2026-11-17T08:47:58Z,M9-DNS-NEW,dns,15,www.zelxanhol-shop.example
+wks-sh-0633,2026-11-20,2026-11-20T09:40:18Z,M9-DNS-NEW,dns,15,www.elnorwen-shop.example
+wks-sm-0611,2026-11-18,2026-11-18T15:24:36Z,M9-DNS-NEW,dns,15,www.ulrosulfin-shop.example
+wks-tb-0512,2026-11-18,2026-11-18T17:43:27Z,M9-DNS-NEW,dns,15,www.marfingar-hub.example
+wks-tr-0810,2026-11-20,2026-11-20T20:25:58Z,M9-DNS-NEW,dns,15,www.marwenkel.example
+wks-us-1002,2026-11-17,2026-11-17T14:36:23Z,M9-DNS-NEW,dns,15,www.ostzel-blog.example
+wks-us-1003,2026-11-19,2026-11-19T20:11:59Z,M9-DNS-NEW,dns,15,www.zeldandan-news.example
+wks-us-1003,2026-11-20,2026-11-20T20:35:18Z,M9-DNS-NEW,dns,15,www.danquin-shop.example
+wks-us-1007,2026-11-16,2026-11-16T21:21:53Z,M9-DNS-NEW,dns,15,www.fineldan-blog.example
+wks-us-1013,2026-11-18,2026-11-18T17:32:48Z,M9-DNS-NEW,dns,15,www.zelelzel-shop.example
+wks-us-1015,2026-11-19,2026-11-19T22:32:03Z,M9-DNS-NEW,dns,15,www.garcor-news.example
+wks-us-1020,2026-11-17,2026-11-17T21:21:59Z,M9-DNS-NEW,dns,15,www.yorquinzel-blog.example
+wks-us-1026,2026-11-17,2026-11-17T17:16:31Z,M9-DNS-NEW,dns,15,www.verirakel-news.example
+wks-us-1029,2026-11-17,2026-11-17T20:48:49Z,M9-DNS-NEW,dns,15,www.norjunira-hub.example
+wks-us-1031,2026-11-18,2026-11-18T19:37:41Z,M9-DNS-NEW,dns,15,www.yorverzel-blog.example
+wks-us-1034,2026-11-19,2026-11-19T16:51:48Z,M9-DNS-NEW,dns,15,www.torfin-news.example
+wks-us-1037,2026-11-16,2026-11-16T15:08:43Z,M9-DNS-NEW,dns,15,www.dancoral-blog.example
+wks-us-1038,2026-11-17,2026-11-17T00:24:38Z,M9-BCN-DAY,proxy,5,telemetry-relay.example 24 requests hosts=1
+wks-us-1038,2026-11-17,2026-11-17T00:24:38Z,M9-DNS-NEW,dns,15,telemetry-relay.example
+wks-us-1038,2026-11-18,2026-11-18T01:04:12Z,M2-AK-EXFIL,edr,25,rclone.exe copy C:\Users\Public\stage sd:bkt-7731 --transfers 2 --bwlimit 200k --no-console
+wks-us-1038,2026-11-18,2026-11-18T00:54:15Z,M9-BCN-DAY,proxy,5,telemetry-relay.example 24 requests hosts=1
+wks-us-1038,2026-11-18,2026-11-18T00:59:59Z,M9-DNS-NEW,dns,15,upload.share-drop.example
+wks-us-1038,2026-11-19,2026-11-19T00:53:58Z,M9-BCN-DAY,proxy,5,telemetry-relay.example 24 requests hosts=1
+wks-us-1038,2026-11-20,2026-11-20T00:44:50Z,M9-BCN-DAY,proxy,5,telemetry-relay.example 24 requests hosts=1
+wks-us-1038,2026-11-20,2026-11-20T19:34:47Z,M9-DNS-NEW,dns,15,www.bernor-hub.example
+wks-us-1038,2026-11-21,2026-11-21T00:45:39Z,M9-BCN-DAY,proxy,5,telemetry-relay.example 24 requests hosts=1
+wks-us-1038,2026-11-22,2026-11-22T00:51:21Z,M9-BCN-DAY,proxy,5,telemetry-relay.example 24 requests hosts=1
+wks-us-1040,2026-11-16,2026-11-16T22:38:55Z,M9-DNS-NEW,dns,15,www.quinkelgar-news.example
+wks-us-1040,2026-11-18,2026-11-18T19:22:02Z,M9-DNS-NEW,dns,15,www.quinzelsel-hub.example
+wks-us-1042,2026-11-19,2026-11-19T22:22:16Z,M9-DNS-NEW,dns,15,www.kelgaryor-blog.example
+wks-us-1046,2026-11-19,2026-11-19T15:36:09Z,M9-DNS-NEW,dns,15,www.yorseljun-news.example
+ws-eng-01,2026-11-16,2026-11-16T14:01:24Z,M9-BCN-DAY,proxy,5,ci-status.devtools.example 108 requests hosts=1
+ws-eng-01,2026-11-16,2026-11-16T14:01:23Z,M9-DNS-NEW,dns,15,ci-status.devtools.example
+ws-eng-01,2026-11-17,2026-11-17T14:05:00Z,M9-BCN-DAY,proxy,5,ci-status.devtools.example 107 requests hosts=1
+ws-eng-01,2026-11-18,2026-11-18T14:04:51Z,M9-BCN-DAY,proxy,5,ci-status.devtools.example 107 requests hosts=1
+ws-eng-01,2026-11-19,2026-11-19T14:01:39Z,M9-BCN-DAY,proxy,5,ci-status.devtools.example 108 requests hosts=1
+ws-eng-01,2026-11-19,2026-11-19T22:53:36Z,M9-DNS-NEW,dns,15,www.ostvercorros-shop.example
+ws-eng-01,2026-11-20,2026-11-20T14:00:19Z,M9-BCN-DAY,proxy,5,ci-status.devtools.example 108 requests hosts=1
+ws-eng-02,2026-11-16,2026-11-16T17:10:10Z,M9-DNS-NEW,dns,15,www.holxan-hub.example
+ws-eng-03,2026-11-17,2026-11-17T22:11:53Z,M9-DNS-NEW,dns,15,www.nornor-news.example
+ws-eng-05,2026-11-17,2026-11-17T16:57:54Z,M9-DNS-NEW,dns,15,www.zelelulira-hub.example
+ws-eng-05,2026-11-18,2026-11-18T22:26:58Z,M9-DNS-NEW,dns,15,www.garrosquin-blog.example
+ws-fin-04,2026-11-17,2026-11-17T21:59:20Z,M9-DNS-NEW,dns,15,www.ostholcor-blog.example
+ws-it-02,2026-11-19,2026-11-19T01:02:12Z,M1-SD2,edr,40,"wmic.exe /node:srv-app-03 process call create ""cmd.exe /c C:\Tools\collect_logs.cmd"""
