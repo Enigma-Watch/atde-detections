@@ -52,7 +52,7 @@
   {
    "job_cluster_key": "atde_m9_cluster",
    "new_cluster": {
-    "spark_version": "15.4.x-scala2.12",
+    "spark_version": "17.3.x-scala2.13",
     "node_type_id": "<node type for your cloud>",
     "num_workers": 1,
     "data_security_mode": "SINGLE_USER",

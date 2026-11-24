@@ -1,0 +1,76 @@
+{
+ "passed": 14,
+ "total": 14,
+ "checks": [
+  {
+   "check": "conf/atde_m9.json parses and carries every section",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "notebook 40_land_m9.py: Databricks source format and valid Python",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "notebook 41_beacon_outliers.py: Databricks source format and valid Python",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "notebook 42_dga_clusters.py: Databricks source format and valid Python",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "notebook 43_peer_groups.py: Databricks source format and valid Python",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "notebook 45_triage_model.py: Databricks source format and valid Python",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "notebook 47_sweep_identity.py: Databricks source format and valid Python",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "notebook 49_publish_m9.py: Databricks source format and valid Python",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "notebook _setup_m9.py: Databricks source format and valid Python",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "Workflow atde_m9_job.json: 7 tasks, notebooks exist, dependencies resolve, schedule paused, UTC",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "detection packages ['ATDE-M9-BCN', 'ATDE-M9-DGA', 'ATDE-M9-PEER', 'ATDE-M9-SWEEP', 'ATDE-M9-TRIAGE']: ids match folders, golden files exist",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "no em or en dashes in the repository text files",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "regression run of all seven tasks exits 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "every golden file reproduced byte for byte (22 files, 305036 cells)",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}
