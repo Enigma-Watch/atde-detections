@@ -13,6 +13,9 @@ from run_pipeline import write_csv  # noqa: E402
 
 
 def spark_session():
+    if os.environ.get("DATABRICKS_RUNTIME_VERSION"):   # Databricks (serverless or classic): use the notebook session, do not build a local one
+        from pyspark.sql import SparkSession
+        return SparkSession.getActiveSession() or SparkSession.builder.getOrCreate()
     """Local session for the 91-day lake: 2 GB driver (the Module 8 helper uses 1 GB; the proxy table does not fit, fault F-01), UTC, 4 partitions."""
     from pyspark.sql import SparkSession
     return (SparkSession.builder.master("local[2]").appName("atde-m9").config("spark.driver.memory", os.environ.get("ATDE_SPARK_MEM", "2g"))
@@ -28,7 +31,7 @@ def jdump(obj, path):
         f.write("\n")
 
 
-def main(argv=None):
+def main(argv=None, spark=None):
     """argv: the command-line list; notebooks pass it explicitly (Databricks: Unity Catalog <catalog>.<schema>, Volumes paths)."""
     ap = argparse.ArgumentParser()
     for a in ("raw", "lookups", "lake", "out"):
@@ -43,8 +46,12 @@ def main(argv=None):
     from pyspark.sql import functions as F
     from atde_dbx import m9, publish as P
     from atde_dbx.io import Lake
-    spark = spark_session()
-    spark.sparkContext.setLogLevel("ERROR")
+    if spark is None:
+        spark = spark_session()
+        try:
+            spark.sparkContext.setLogLevel("ERROR")
+        except Exception:   # Spark Connect and serverless have no SparkContext
+            pass
     lake = Lake(spark, catalog=a.catalog, schema=a.schema, local_root=a.lake)
     C = m9.CONF
     tasks = a.tasks.split(",")

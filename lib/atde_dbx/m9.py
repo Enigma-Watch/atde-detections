@@ -165,11 +165,11 @@ def outlier_scores(spark, feats):
     mu, sd = scaler.mean.toArray(), scaler.std.toArray()
     Xs = (pdf[cols].to_numpy(dtype=float) - mu) / sd
     iforest = IsolationForest(n_estimators=cfg["if_trees"], max_samples=min(cfg["if_sample"], len(Xs)), random_state=cfg["if_seed"]).fit(Xs)
-    bc = spark.sparkContext.broadcast((iforest, mu, sd))
+    model_state = (iforest, mu, sd)   # serverless (Spark Connect) has no SparkContext: the UDF closure carries the model
 
     @F.pandas_udf(T.DoubleType())
     def if_score(*cs: pd.Series) -> pd.Series:
-        model, m_, s_ = bc.value
+        model, m_, s_ = model_state
         X = (np.column_stack([c.to_numpy(dtype=float) for c in cs]) - m_) / s_
         return pd.Series(-model.score_samples(X))
     x = x.withColumn("if_score", r4(if_score(*[F.col(c) for c in cols])))
@@ -280,7 +280,7 @@ def peer_cluster(feats):
     from pyspark.ml.feature import VectorAssembler
     fams = CONF["cmd_families"]
     from pyspark.ml.evaluation import ClusteringEvaluator
-    x = VectorAssembler(inputCols=fams, outputCol="features").transform(feats.coalesce(1)).cache()
+    x = VectorAssembler(inputCols=fams, outputCol="features").transform(feats.coalesce(1))
     ev = ClusteringEvaluator(featuresCol="features", predictionCol="cluster")
     sil = {}
     for k in range(CONF["peer"]["k_min"], CONF["peer"]["k_max"] + 1):
@@ -375,7 +375,7 @@ def train_triage(spark, feats, mlflow_dir=None):
     cfg = CONF["triage"]
     cols = CONF["features_triage"]
     va = VectorAssembler(inputCols=cols, outputCol="features")
-    data = va.transform(feats.withColumn("risk_score", F.col("risk_score").cast("double"))).coalesce(1).cache()
+    data = va.transform(feats.withColumn("risk_score", F.col("risk_score").cast("double"))).coalesce(1)
     train = data.where(F.col("split") == "train")
     pos = train.where(F.col("label") == 1).count()
     neg = train.count() - pos
@@ -393,10 +393,15 @@ def train_triage(spark, feats, mlflow_dir=None):
     res, scored, fitted = [], {}, {}
     for name, est in models.items():
         m = est.fit(train)
-        fitted[name] = m
+        # Spark Connect (serverless) keeps fitted models in a server-side cache that can evict them: read what we need now and
+        # keep the scores as data, not as a lazy plan that would call the model again later
+        if name == "lr":
+            fitted[name] = dict(coefficients=[float(v) for v in m.coefficients], intercept=float(m.intercept))
+        elif name == "gbt":
+            fitted[name] = dict(featureImportances=[float(v) for v in m.featureImportances.toArray()])
         s = m.transform(data).withColumn("p", p1("probability")).select("alert_id", "split", "label", "truth", "gold", "p")
         rows = s.collect()
-        scored[name] = s
+        scored[name] = spark.createDataFrame(rows, schema=s.schema)
         get = lambda sp, lab: [(r["p"], int(r[lab])) for r in rows if r["split"] == sp]  # noqa: E731
         thr = threshold_for_recall(get("valid", "label"), cfg["recall_target"])
         rec = dict(model=name, threshold=thr, class_weight=wpos if name.endswith("weighted") else 1.0)
@@ -426,10 +431,10 @@ def train_triage(spark, feats, mlflow_dir=None):
     lr = fitted["lr"]
     gbt = fitted["gbt"]
     for i, c in enumerate(cols):
-        imp.append(dict(feature=c, lr_coef=round(float(lr.coefficients[i]), 4), lr_std_importance=round(abs(float(lr.coefficients[i])) * (stats[c] or 0), 4),
-                        gbt_importance=round(float(gbt.featureImportances[i]), 4)))
-    meta = dict(production=best, class_weight=wpos, train_pos=pos, train_neg=neg, intercept=round(float(lr.intercept), 4),
-                mu={c: stats["mu_" + c] for c in cols}, coef={c: float(lr.coefficients[i]) for i, c in enumerate(cols)})
+        imp.append(dict(feature=c, lr_coef=round(float(lr["coefficients"][i]), 4), lr_std_importance=round(abs(float(lr["coefficients"][i])) * (stats[c] or 0), 4),
+                        gbt_importance=round(float(gbt["featureImportances"][i]), 4)))
+    meta = dict(production=best, class_weight=wpos, train_pos=pos, train_neg=neg, intercept=round(float(lr["intercept"]), 4),
+                mu={c: stats["mu_" + c] for c in cols}, coef={c: float(lr["coefficients"][i]) for i, c in enumerate(cols)})
     return res, scored, imp, meta, data
 
 
